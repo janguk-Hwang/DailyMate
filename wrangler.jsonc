@@ -10,7 +10,6 @@
     "not_found_handling": "single-page-application"
   },
   "vars": {
-    "BACKEND_URL": "https://dailymate.up.railway.app",
     "CLIENT_URL": "https://dailymates.hwangw0210.workers.dev",
     "REDIRECT_BASE_URL": "https://dailymates.hwangw0210.workers.dev"
   }

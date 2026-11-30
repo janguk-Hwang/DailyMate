@@ -1,39 +1,100 @@
+import { corsHeaders, jsonResponse, ensureSchema } from './utils.js'
+import { handleAuthRoutes } from './routes/auth.js'
+import { handleOAuthRoutes } from './routes/oauth.js'
+import { handleScheduleRoutes } from './routes/schedules.js'
+
 export default {
   async fetch(request, env) {
-    const url = new URL(request.url);
+    const url = new URL(request.url)
+    const pathname = url.pathname
 
-    // 1. 백엔드 API 요청 (/api/*)은 Railway 백엔드 서버로 프록시
-    if (url.pathname.startsWith('/api')) {
-      const backendUrl = env.BACKEND_URL || 'https://dailymate.up.railway.app';
-      const targetUrl = new URL(url.pathname + url.search, backendUrl);
-
-      // 원본 헤더 유지 및 프록시 헤더 설정
-      const headers = new Headers(request.headers);
-      headers.set('X-Forwarded-Host', url.host);
-      headers.set('X-Forwarded-Proto', url.protocol.replace(':', ''));
-
-      const proxyRequest = new Request(targetUrl, {
-        method: request.method,
-        headers,
-        body: ['GET', 'HEAD'].includes(request.method) ? undefined : request.body,
-        redirect: 'manual', // OAuth 리다이렉트 302 응답을 브라우저에 그대로 반환
-      });
-
-      return fetch(proxyRequest);
+    // CORS Preflight
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: corsHeaders })
     }
 
-    // 2. 정적 파일 서빙 (Vite 빌드 폴더: ./dist)
-    if (env.ASSETS) {
-      let response = await env.ASSETS.fetch(request);
-
-      // SPA 라우팅: 404이고 파일 확장자가 없는 경로일 때 index.html 반환
-      if (response.status === 404 && !url.pathname.includes('.')) {
-        const indexRequest = new Request(new URL('/index.html', request.url), request);
-        response = await env.ASSETS.fetch(indexRequest);
+    // API Routes (100% Cloudflare Workers + D1 서버리스 실행)
+    if (pathname.startsWith('/api')) {
+      if (!env.DB) {
+        return jsonResponse(
+          {
+            server: 'running',
+            database: {
+              connected: false,
+              error: 'Cloudflare D1 데이터베이스(바인딩명: DB)가 연결되지 않았습니다.',
+            },
+            error: 'Cloudflare D1 데이터베이스가 연결되지 않았습니다. 대시보드 Settings → Bindings에서 D1 데이터베이스를 DB 이름으로 연결해주세요.',
+          },
+          503
+        )
       }
-      return response;
+
+      try {
+        await ensureSchema(env.DB)
+      } catch (err) {
+        return jsonResponse(
+          {
+            server: 'running',
+            database: { connected: false, error: err.message },
+            error: `DB 초기화 실패: ${err.message}`,
+          },
+          500
+        )
+      }
+
+      if (pathname === '/api/status') {
+        return jsonResponse({
+          server: 'running',
+          database: { connected: true, type: 'Cloudflare D1', error: null },
+          hasPool: true,
+          timestamp: new Date().toISOString(),
+        })
+      }
+
+      if (pathname === '/api/reconnect' && request.method === 'POST') {
+        return jsonResponse({
+          success: true,
+          database: { connected: true, type: 'Cloudflare D1', error: null },
+        })
+      }
+
+      try {
+        // OAuth Routes (Google, Kakao, Naver)
+        if (
+          pathname.startsWith('/api/auth/google') ||
+          pathname.startsWith('/api/auth/kakao') ||
+          pathname.startsWith('/api/auth/naver')
+        ) {
+          return await handleOAuthRoutes(request, env, pathname)
+        }
+
+        // Auth Routes
+        if (pathname.startsWith('/api/auth')) {
+          return await handleAuthRoutes(request, env, pathname)
+        }
+
+        // Schedule & Feedback Routes
+        if (pathname.startsWith('/api/schedules') || pathname === '/api/feedback') {
+          return await handleScheduleRoutes(request, env, pathname)
+        }
+
+        return jsonResponse({ error: 'API endpoint not found' }, 404)
+      } catch (err) {
+        console.error('[Worker API Error]:', err)
+        return jsonResponse({ error: err.message || '서버 처리 중 오류가 발생했습니다.' }, 500)
+      }
     }
 
-    return new Response('DailyMate Cloudflare Worker Running', { status: 200 });
+    // 정적 웹 자산 서빙 (Vite 빌드 폴더: ./dist)
+    if (env.ASSETS) {
+      let response = await env.ASSETS.fetch(request)
+      if (response.status === 404 && !pathname.includes('.')) {
+        const indexRequest = new Request(new URL('/index.html', request.url), request)
+        response = await env.ASSETS.fetch(indexRequest)
+      }
+      return response
+    }
+
+    return new Response('DailyMate Cloudflare Worker is running.', { status: 200 })
   },
-};
+}
