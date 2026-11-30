@@ -226,6 +226,30 @@ function createWindow() {
     console.error('did-fail-load:', code, desc);
   });
 
+  // OAuth 로그인 완료 후 Cloudflare 리다이렉트(?token=... / ?auth_error=...)를 로컬 위젯으로 복귀 처리
+  mainWindow.webContents.on('did-navigate', (_event, navUrl) => {
+    try {
+      const parsed = new URL(navUrl);
+      if (parsed.origin === 'https://dailymate.hwangw0210.workers.dev') {
+        const token = parsed.searchParams.get('token');
+        const authError = parsed.searchParams.get('auth_error');
+        if (token || authError) {
+          const query = {};
+          if (token) query.token = token;
+          if (authError) query.auth_error = authError;
+          if (isDev) {
+            const qs = new URLSearchParams(query).toString();
+            mainWindow.loadURL(`http://localhost:5173/?${qs}`);
+          } else {
+            mainWindow.loadFile(path.join(__dirname, '../dist/index.html'), { query });
+          }
+        }
+      }
+    } catch {
+      // ignore invalid URL
+    }
+  });
+
   // 준비되면 즉시 표시 및 포커스
   mainWindow.once('ready-to-show', () => {
     mainWindow.show();
