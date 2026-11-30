@@ -5,8 +5,13 @@ export default function AppDownloadModal({ isOpen, onClose }) {
   if (!isOpen) return null
 
   const handleDownload = () => {
-    // Google Drive 업로드 설치 파일(.exe) 다운로드 링크 연동
-    window.open('https://drive.google.com/file/d/1dJ5ERU8ZJTUjriCwTDqcRSgvsVlwHiPd/view?usp=sharing', '_blank')
+    // GitHub Release 최신 .exe 직접 다운로드 (구글 드라이브 거치지 않고 브라우저에서 즉시 다운로드)
+    const link = document.createElement('a')
+    link.href = 'https://github.com/janguk-Hwang/DailyMate/releases/latest/download/DailyMate.Setup.1.0.0.exe'
+    link.download = 'DailyMate.Setup.1.0.0.exe'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
   }
 
   return (
