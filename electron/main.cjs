@@ -19,7 +19,8 @@ const defaultConfig = {
   widgetView: 'grid', // 'grid' (바탕화면 대형 달력) | 'compact' (슬림 위젯)
   opacity: 90,
   isLocked: false,
-  autoStart: false,
+  autoStart: true,
+  authToken: null,
   bounds: {
     width: 1080,
     height: 740,
@@ -213,10 +214,14 @@ function createWindow() {
   // 개발 환경 or 빌드 프로덕션 로드
   const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged;
   if (isDev) {
-    mainWindow.loadURL('http://localhost:5173');
+    const devUrl = appConfig.authToken
+      ? `http://localhost:5173/?token=${encodeURIComponent(appConfig.authToken)}`
+      : 'http://localhost:5173';
+    mainWindow.loadURL(devUrl);
   } else {
     const indexPath = path.join(__dirname, '../dist/index.html');
-    mainWindow.loadFile(indexPath).catch((err) => {
+    const loadOptions = appConfig.authToken ? { query: { token: appConfig.authToken } } : undefined;
+    mainWindow.loadFile(indexPath, loadOptions).catch((err) => {
       console.error('Failed to load index.html:', err);
     });
   }
@@ -226,7 +231,7 @@ function createWindow() {
     console.error('did-fail-load:', code, desc);
   });
 
-  // OAuth 로그인 완료 후 Cloudflare 리다이렉트(?token=... / ?auth_error=...)를 로컬 위젯으로 복귀 처리
+  // OAuth 로그인 완료 후 Cloudflare 리다이렉트(?token=... / ?auth_error=...)를 로컬 위젯으로 복귀 및 영구 저장
   mainWindow.webContents.on('did-navigate', (_event, navUrl) => {
     try {
       const parsed = new URL(navUrl);
@@ -235,7 +240,11 @@ function createWindow() {
         const authError = parsed.searchParams.get('auth_error');
         if (token || authError) {
           const query = {};
-          if (token) query.token = token;
+          if (token) {
+            query.token = token;
+            appConfig.authToken = token;
+            saveConfig(appConfig);
+          }
           if (authError) query.auth_error = authError;
           if (isDev) {
             const qs = new URLSearchParams(query).toString();
@@ -348,13 +357,15 @@ function setAlwaysOnBottom(bottom) {
 function setAutoStart(enabled) {
   appConfig.autoStart = enabled;
   saveConfig(appConfig);
-  try {
-    app.setLoginItemSettings({
-      openAtLogin: enabled,
-      openAsHidden: true
-    });
-  } catch (e) {
-    console.error('Failed to set login item settings:', e);
+  if (app.isPackaged) {
+    try {
+      app.setLoginItemSettings({
+        openAtLogin: enabled,
+        openAsHidden: false
+      });
+    } catch (e) {
+      console.error('Failed to set login item settings:', e);
+    }
   }
   if (mainWindow) {
     mainWindow.webContents.send('auto-start-changed', enabled);
@@ -371,7 +382,8 @@ ipcMain.handle('get-app-state', () => {
     widgetView: appConfig.widgetView || 'grid',
     widgetOpacity: appConfig.opacity || 90,
     isLocked: appConfig.isLocked,
-    autoStart: loginSettings.openAtLogin ?? appConfig.autoStart
+    autoStart: app.isPackaged ? (loginSettings.openAtLogin ?? appConfig.autoStart) : appConfig.autoStart,
+    authToken: appConfig.authToken || null
   };
 });
 
@@ -400,6 +412,11 @@ ipcMain.on('set-auto-start', (event, enabled) => {
   setAutoStart(enabled);
 });
 
+ipcMain.on('save-auth-token', (_event, token) => {
+  appConfig.authToken = token || null;
+  saveConfig(appConfig);
+});
+
 ipcMain.on('minimize-to-tray', () => {
   if (mainWindow) {
     mainWindow.hide();
@@ -417,13 +434,15 @@ app.whenReady().then(() => {
   createTray();
   createWindow();
 
-  // 자동 실행 설정 동기화
-  const currentLogin = app.getLoginItemSettings().openAtLogin;
-  if (appConfig.autoStart !== currentLogin) {
-    app.setLoginItemSettings({
-      openAtLogin: appConfig.autoStart,
-      openAsHidden: true
-    });
+  // 자동 실행 설정 동기화 (패키징된 실제 앱에서만 Windows 시작프로그램 등록)
+  if (app.isPackaged) {
+    const currentLogin = app.getLoginItemSettings().openAtLogin;
+    if (appConfig.autoStart !== currentLogin) {
+      app.setLoginItemSettings({
+        openAtLogin: appConfig.autoStart,
+        openAsHidden: false
+      });
+    }
   }
 
   app.on('activate', () => {

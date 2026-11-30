@@ -16,13 +16,25 @@ export function getToken() {
 export function setToken(token) {
   if (token) {
     localStorage.setItem(TOKEN_KEY, token)
+    if (typeof window !== 'undefined' && window.electronAPI?.saveAuthToken) {
+      window.electronAPI.saveAuthToken(token)
+    }
   } else {
     localStorage.removeItem(TOKEN_KEY)
+    if (typeof window !== 'undefined' && window.electronAPI?.saveAuthToken) {
+      window.electronAPI.saveAuthToken(null)
+    }
   }
 }
 
 export function removeToken() {
   localStorage.removeItem(TOKEN_KEY)
+  try {
+    localStorage.removeItem('dailymate_cached_user')
+  } catch {}
+  if (typeof window !== 'undefined' && window.electronAPI?.saveAuthToken) {
+    window.electronAPI.saveAuthToken(null)
+  }
 }
 
 function getAuthHeaders() {

@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   setLocked: (locked) => ipcRenderer.send('set-locked', locked),
   setAlwaysOnBottom: (bottom) => ipcRenderer.send('set-always-on-bottom', bottom),
   setAutoStart: (enabled) => ipcRenderer.send('set-auto-start', enabled),
+  saveAuthToken: (token) => ipcRenderer.send('save-auth-token', token),
   minimizeToTray: () => ipcRenderer.send('minimize-to-tray'),
   closeApp: () => ipcRenderer.send('close-app'),
 

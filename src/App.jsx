@@ -21,6 +21,7 @@ import {
   deleteSchedule,
   clearCompletedForDate,
   getCurrentUser,
+  getToken,
   setToken,
   removeToken,
   reorderSchedules,
@@ -194,8 +195,15 @@ export default function App() {
     }
   }, [settings.darkMode])
 
-  // Auth States
-  const [user, setUser] = useState(null)
+  // Auth States (부팅 직후 오프라인/네트워크 대기 중에도 이전 로그인 계정 즉시 표시)
+  const [user, setUser] = useState(() => {
+    try {
+      const token = getToken()
+      const cached = localStorage.getItem('dailymate_cached_user')
+      if (token && cached) return JSON.parse(cached)
+    } catch {}
+    return null
+  })
   const [authLoading, setAuthLoading] = useState(true)
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [authModalMode, setAuthModalMode] = useState('login')
@@ -204,9 +212,12 @@ export default function App() {
   const [oauthError, setOauthError] = useState(null)
   const [downloadModalOpen, setDownloadModalOpen] = useState(false)
 
-  // 1. Initial OAuth URL check and Auto Login Check
+  // 1. Initial OAuth URL check and Auto Login Check (with network-ready retry on PC boot)
   useEffect(() => {
-    async function checkAuth() {
+    let retryTimer = null
+    let cancelled = false
+
+    async function checkAuth(attempt = 0) {
       try {
         const urlParams = new URLSearchParams(window.location.search)
         const tokenFromUrl = urlParams.get('token')
@@ -215,6 +226,11 @@ export default function App() {
         if (tokenFromUrl) {
           setToken(tokenFromUrl)
           window.history.replaceState({}, document.title, window.location.pathname)
+        } else if (!getToken() && window.electronAPI?.getAppState) {
+          const state = await window.electronAPI.getAppState().catch(() => null)
+          if (state?.authToken) {
+            setToken(state.authToken)
+          }
         }
 
         if (errorFromUrl) {
@@ -222,25 +238,57 @@ export default function App() {
           window.history.replaceState({}, document.title, window.location.pathname)
         }
 
-        const currentUser = await getCurrentUser()
-        setUser(currentUser)
+        if (!getToken()) {
+          if (!cancelled) {
+            setUser(null)
+            try { localStorage.removeItem('dailymate_cached_user') } catch {}
+          }
+          return
+        }
 
-        if (currentUser?.settings) {
-          setSettings((prev) => {
-            const merged = { ...prev, ...currentUser.settings }
-            localStorage.setItem('todo_calendar_settings', JSON.stringify(merged))
-            return merged
-          })
+        const currentUser = await getCurrentUser()
+        if (cancelled) return
+
+        if (currentUser) {
+          setUser(currentUser)
+          try {
+            localStorage.setItem('dailymate_cached_user', JSON.stringify(currentUser))
+          } catch {}
+          if (currentUser.settings) {
+            setSettings((prev) => {
+              const merged = { ...prev, ...currentUser.settings }
+              localStorage.setItem('todo_calendar_settings', JSON.stringify(merged))
+              return merged
+            })
+          }
+        } else {
+          // 401 인증 만료 시에만 로그아웃 처리
+          setUser(null)
+          try { localStorage.removeItem('dailymate_cached_user') } catch {}
         }
       } catch (err) {
         console.error('[Check Auth Failed]:', err)
-        setUser(null)
+        // PC 부팅 직후 와이파이 연결 대기 등으로 인한 네트워크 오류 시 로그아웃하지 않고 자동 재시도
+        if (!cancelled && getToken() && attempt < 6) {
+          retryTimer = setTimeout(() => checkAuth(attempt + 1), 2500)
+        }
       } finally {
-        setAuthLoading(false)
+        if (!cancelled) setAuthLoading(false)
       }
     }
 
-    checkAuth()
+    checkAuth(0)
+
+    const handleOnline = () => {
+      if (getToken()) checkAuth(0)
+    }
+    window.addEventListener('online', handleOnline)
+
+    return () => {
+      cancelled = true
+      if (retryTimer) clearTimeout(retryTimer)
+      window.removeEventListener('online', handleOnline)
+    }
   }, [])
 
   // Handle settings update
@@ -268,12 +316,15 @@ export default function App() {
 
   const handleUserUpdated = (updatedUser) => {
     setUser(updatedUser)
+    try {
+      if (updatedUser) localStorage.setItem('dailymate_cached_user', JSON.stringify(updatedUser))
+    } catch {}
     if (updatedUser?.settings) {
       handleUpdateSettings({ ...settings, ...updatedUser.settings })
     }
   }
 
-  // 2. Load Schedules (only if user is logged in)
+  // 2. Load Schedules (only if user is logged in; restore cached schedules first for instant boot)
   const loadSchedules = useCallback(async (ym) => {
     if (!user) {
       setAllMonthTodos([])
@@ -281,8 +332,19 @@ export default function App() {
     }
 
     try {
+      const cached = localStorage.getItem(`dailymate_cached_todos_${ym}`)
+      if (cached) {
+        const parsed = JSON.parse(cached)
+        if (Array.isArray(parsed)) setAllMonthTodos(parsed)
+      }
+    } catch {}
+
+    try {
       const data = await getMonthSchedules(ym)
       setAllMonthTodos(data)
+      try {
+        localStorage.setItem(`dailymate_cached_todos_${ym}`, JSON.stringify(data))
+      } catch {}
       setDbError(null)
     } catch (e) {
       console.error(e)
@@ -303,15 +365,19 @@ export default function App() {
     }
   }, [user, currentYearMonth, loadSchedules])
 
-  // 3. Real-Time Sync (창 포커스 시 즉시 동기화 & 20초 백그라운드 자동 동기화)
+  // 3. Real-Time Sync (창 포커스 시 즉시 동기화 & 20초 백그라운드 자동 동기화 & 온라인 복귀 시 동기화)
   useEffect(() => {
     if (!user) return
 
     const handleFocus = () => {
       loadSchedules(currentYearMonth)
     }
+    const handleOnline = () => {
+      loadSchedules(currentYearMonth)
+    }
 
     window.addEventListener('focus', handleFocus)
+    window.addEventListener('online', handleOnline)
 
     const interval = setInterval(() => {
       loadSchedules(currentYearMonth)
@@ -319,6 +385,7 @@ export default function App() {
 
     return () => {
       window.removeEventListener('focus', handleFocus)
+      window.removeEventListener('online', handleOnline)
       clearInterval(interval)
     }
   }, [user, currentYearMonth, loadSchedules])
@@ -330,6 +397,9 @@ export default function App() {
 
   const handleAuthSuccess = (authenticatedUser) => {
     setUser(authenticatedUser)
+    try {
+      if (authenticatedUser) localStorage.setItem('dailymate_cached_user', JSON.stringify(authenticatedUser))
+    } catch {}
     setAuthModalOpen(false)
   }
 
