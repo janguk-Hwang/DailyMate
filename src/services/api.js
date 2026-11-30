@@ -1,7 +1,7 @@
 const TOKEN_KEY = 'todo_calendar_auth_token'
 
 export const API_BASE = (typeof window !== 'undefined' && window.electronAPI)
-  ? (import.meta.env.VITE_API_BASE_URL || 'https://dailymates.hwangw0210.workers.dev')
+  ? (import.meta.env.VITE_API_BASE_URL || 'https://dailymate.hwangw0210.workers.dev')
   : (import.meta.env.VITE_API_BASE_URL || '')
 
 export function apiFetch(path, options) {
