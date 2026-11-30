@@ -11,6 +11,10 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
+  "vars": {
+    "CLIENT_URL": "https://dailymate.hwangw0210.workers.dev",
+    "REDIRECT_BASE_URL": "https://dailymate.hwangw0210.workers.dev"
+  },
   "d1_databases": [
     {
       "binding": "DB",
