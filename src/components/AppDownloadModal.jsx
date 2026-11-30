@@ -5,9 +5,9 @@ export default function AppDownloadModal({ isOpen, onClose }) {
   if (!isOpen) return null
 
   const handleDownload = () => {
-    // GitHub Release 직접 다운로드 링크 (구글 드라이브를 거치지 않고 브라우저에서 즉시 다운로드)
+    // GitHub Release 최신 버전 직접 다운로드 링크 (버전 태그가 올라가도 항상 최신 파일 다운로드)
     const link = document.createElement('a')
-    link.href = 'https://github.com/janguk-Hwang/DailyMate/releases/download/v1.0.0/DailyMate.Setup.1.0.0.exe'
+    link.href = 'https://github.com/janguk-Hwang/DailyMate/releases/latest/download/DailyMate.Setup.1.0.0.exe'
     link.download = 'DailyMate.Setup.1.0.0.exe'
     document.body.appendChild(link)
     link.click()
