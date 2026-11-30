@@ -431,15 +431,25 @@ export default function App() {
     [allMonthTodos, selectedDate]
   )
 
-  const handleAddTodo = async (titleOrTitles, priority) => {
+  const handleAddTodo = async (titleOrTitlesOrObj, priority) => {
     if (!user) {
       handleOpenAuth('login')
       return
     }
 
-    const titles = Array.isArray(titleOrTitles)
-      ? titleOrTitles
-      : String(titleOrTitles)
+    const isObj =
+      typeof titleOrTitlesOrObj === 'object' &&
+      titleOrTitlesOrObj !== null &&
+      !Array.isArray(titleOrTitlesOrObj)
+
+    const rawTitle = isObj ? titleOrTitlesOrObj.title : titleOrTitlesOrObj
+    const targetDate = isObj && titleOrTitlesOrObj.date ? titleOrTitlesOrObj.date : selectedDate
+    const targetPriority =
+      (isObj && titleOrTitlesOrObj.priority) || priority || settings.defaultPriority || 'medium'
+
+    const titles = Array.isArray(rawTitle)
+      ? rawTitle
+      : String(rawTitle || '')
           .split(',')
           .map((t) => t.trim())
           .filter(Boolean)
@@ -448,13 +458,17 @@ export default function App() {
 
     try {
       if (titles.length === 1) {
-        const created = await createSchedule({ title: titles[0], date: selectedDate, priority })
+        const created = await createSchedule({
+          title: titles[0],
+          date: targetDate,
+          priority: targetPriority,
+        })
         setAllMonthTodos((prev) => [created, ...prev])
       } else {
         const res = await createBatchSchedules({
           titles,
-          dates: [selectedDate],
-          priority,
+          dates: [targetDate],
+          priority: targetPriority,
         })
         if (res.schedules && res.schedules.length > 0) {
           setAllMonthTodos((prev) => [...res.schedules, ...prev])

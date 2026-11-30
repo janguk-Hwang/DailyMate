@@ -279,8 +279,14 @@ export default function DesktopWallpaperCalendar({
                     value={quickInputText}
                     onChange={(e) => setQuickInputText(e.target.value)}
                     onKeyDown={(e) => {
-                      if (e.key === 'Enter') handleQuickAdd(cell.fullDate)
-                      if (e.key === 'Escape') setQuickInputDate(null)
+                      if (e.key === 'Enter') {
+                        e.preventDefault()
+                        e.currentTarget.blur()
+                      }
+                      if (e.key === 'Escape') {
+                        setQuickInputText('')
+                        setQuickInputDate(null)
+                      }
                     }}
                     onBlur={() => handleQuickAdd(cell.fullDate)}
                     className="w-full px-1.5 py-1 text-[11px] bg-slate-900/90 text-white border border-indigo-400 rounded-md shadow-lg focus:outline-none font-medium placeholder-white/50"
