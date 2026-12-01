@@ -273,12 +273,12 @@ export default function DesktopWallpaperCalendar({
               type="button"
               onClick={() => setShowMonthPicker((prev) => !prev)}
               title="클릭하여 연도/월 선택"
-              className="w-[132px] px-2 py-1 rounded-lg hover:bg-white/10 transition flex items-center justify-center gap-1 cursor-pointer"
+              className="w-[164px] flex-shrink-0 whitespace-nowrap px-2 py-1 rounded-lg hover:bg-white/10 transition flex items-center justify-center gap-1 cursor-pointer"
             >
-              <span className="text-base sm:text-lg font-black text-white tracking-tight tabular-nums drop-shadow-[0_1px_3px_rgba(0,0,0,0.75)]">
+              <span className="text-base sm:text-lg font-black text-white tracking-tight tabular-nums whitespace-nowrap drop-shadow-[0_1px_3px_rgba(0,0,0,0.75)]">
                 {year}년 {String(month).padStart(2, '0')}월
               </span>
-              <ChevronDown className={`w-3.5 h-3.5 text-white/70 transition-transform ${showMonthPicker ? 'rotate-180' : ''}`} />
+              <ChevronDown className={`w-3.5 h-3.5 flex-shrink-0 text-white/70 transition-transform ${showMonthPicker ? 'rotate-180' : ''}`} />
             </button>
 
             {showMonthPicker && (

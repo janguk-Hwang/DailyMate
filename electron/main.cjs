@@ -9,6 +9,10 @@ if (!gotTheLock) {
   app.quit();
 }
 
+if (process.platform === 'win32') {
+  app.setAppUserModelId('com.dailymate.app');
+}
+
 let mainWindow = null;
 let tray = null;
 
@@ -428,19 +432,24 @@ function setAlwaysOnBottom(bottom) {
   updateTrayMenu();
 }
 
+function applyLoginItem(enabled) {
+  if (!app.isPackaged) return;
+  try {
+    app.setLoginItemSettings({
+      openAtLogin: Boolean(enabled),
+      openAsHidden: false,
+      path: process.execPath,
+      args: []
+    });
+  } catch (e) {
+    console.error('Failed to set login item settings:', e);
+  }
+}
+
 function setAutoStart(enabled) {
   appConfig.autoStart = enabled;
   saveConfig(appConfig);
-  if (app.isPackaged) {
-    try {
-      app.setLoginItemSettings({
-        openAtLogin: enabled,
-        openAsHidden: false
-      });
-    } catch (e) {
-      console.error('Failed to set login item settings:', e);
-    }
-  }
+  applyLoginItem(enabled);
   if (mainWindow) {
     mainWindow.webContents.send('auto-start-changed', enabled);
   }
@@ -449,7 +458,7 @@ function setAutoStart(enabled) {
 
 // IPC 통신 등록
 ipcMain.handle('get-app-state', () => {
-  const loginSettings = app.getLoginItemSettings();
+  const loginSettings = app.getLoginItemSettings({ path: process.execPath });
   return {
     isElectron: true,
     isWidget: appConfig.isWidget,
@@ -509,15 +518,7 @@ app.whenReady().then(() => {
   createWindow();
 
   // 자동 실행 설정 동기화 (패키징된 실제 앱에서만 Windows 시작프로그램 등록)
-  if (app.isPackaged) {
-    const currentLogin = app.getLoginItemSettings().openAtLogin;
-    if (appConfig.autoStart !== currentLogin) {
-      app.setLoginItemSettings({
-        openAtLogin: appConfig.autoStart,
-        openAsHidden: false
-      });
-    }
-  }
+  applyLoginItem(appConfig.autoStart);
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
