@@ -130,8 +130,8 @@ export default function App() {
         const nextDates = isDone
           ? existingDates.filter((d) => d !== targetDate)
           : [...existingDates, targetDate]
-        // 최근 60개 날짜만 유지하여 저장 용량 최적화
-        return { ...r, completedDate: undefined, completedDates: nextDates.slice(-60) }
+        // 최근 365개 날짜만 유지하여 저장 용량 최적화
+        return { ...r, completedDate: undefined, completedDates: nextDates.slice(-365) }
       })
     )
   }
