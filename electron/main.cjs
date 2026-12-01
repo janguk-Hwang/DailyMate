@@ -1,6 +1,7 @@
 const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const { spawn } = require('child_process');
 
 // 단일 인스턴스 락 (중복 실행 방지)
 const gotTheLock = app.requestSingleInstanceLock();
@@ -19,6 +20,7 @@ const defaultConfig = {
   widgetView: 'grid', // 'grid' (바탕화면 대형 달력) | 'compact' (슬림 위젯)
   opacity: 90,
   isLocked: false,
+  alwaysOnBottom: true,
   autoStart: true,
   authToken: null,
   bounds: {
@@ -52,14 +54,56 @@ function saveConfig(config) {
 let appConfig = loadConfig();
 
 function getTrayIcon() {
-  // SVG 또는 생성된 PNG 아이콘 사용
-  const svgPath = path.join(__dirname, '../public/favicon.svg');
-  if (fs.existsSync(svgPath)) {
-    const icon = nativeImage.createFromPath(svgPath);
-    return icon.resize({ width: 16, height: 16 });
+  const candidates = [
+    path.join(__dirname, '../public/tray-icon.png'),
+    path.join(__dirname, '../public/icon.png'),
+    path.join(__dirname, '../public/favicon.svg')
+  ];
+  for (const iconPath of candidates) {
+    if (fs.existsSync(iconPath)) {
+      const icon = nativeImage.createFromPath(iconPath);
+      if (!icon.isEmpty()) {
+        return icon.resize({ width: 16, height: 16 });
+      }
+    }
   }
-  // 기본 빈 아이콘
   return nativeImage.createEmpty();
+}
+
+// Windows: 창을 항상 다른 프로그램/브라우저 뒤(HWND_BOTTOM)로 유지하는 경량 헬퍼
+let zOrderHelper = null;
+function ensureZOrderHelper() {
+  if (process.platform !== 'win32') return null;
+  if (zOrderHelper && !zOrderHelper.killed) return zOrderHelper;
+  try {
+    zOrderHelper = spawn('powershell', [
+      '-NoProfile',
+      '-WindowStyle', 'Hidden',
+      '-Command',
+      `Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class WinZ { [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags); }'; while ($line = [Console]::In.ReadLine()) { if ([long]::TryParse($line.Trim(), [ref]$null)) { [WinZ]::SetWindowPos([IntPtr][long]$line.Trim(), [IntPtr]1, 0, 0, 0, 0, 0x0013) | Out-Null } }`
+    ], { stdio: ['pipe', 'ignore', 'ignore'], windowsHide: true });
+    zOrderHelper.on('exit', () => { zOrderHelper = null; });
+    zOrderHelper.on('error', () => { zOrderHelper = null; });
+  } catch (err) {
+    console.error('Failed to start z-order helper:', err);
+    zOrderHelper = null;
+  }
+  return zOrderHelper;
+}
+
+function sendWindowToBottom(win) {
+  if (!win || win.isDestroyed() || process.platform !== 'win32') return;
+  if (!appConfig.alwaysOnBottom) return;
+  try {
+    const buf = win.getNativeWindowHandle();
+    const hwnd = buf.length === 8 ? buf.readBigUInt64LE(0).toString() : buf.readUInt32LE(0).toString();
+    const helper = ensureZOrderHelper();
+    if (helper && helper.stdin && !helper.stdin.destroyed) {
+      helper.stdin.write(`${hwnd}\n`);
+    }
+  } catch (err) {
+    console.error('sendWindowToBottom error:', err);
+  }
 }
 
 function updateTrayMenu() {
@@ -115,6 +159,14 @@ function updateTrayMenu() {
       checked: appConfig.isLocked,
       click: (item) => {
         setLocked(item.checked);
+      }
+    },
+    {
+      label: '항상 다른 창 뒤에 표시',
+      type: 'checkbox',
+      checked: appConfig.alwaysOnBottom !== false,
+      click: (item) => {
+        setAlwaysOnBottom(item.checked);
       }
     },
     {
@@ -187,11 +239,13 @@ function createWindow() {
   const initialWidth = appConfig.isWidget ? (appConfig.widgetView === 'compact' ? 440 : 1080) : 1150;
   const initialHeight = appConfig.isWidget ? (appConfig.widgetView === 'compact' ? 720 : 740) : 800;
 
+  const appIconPath = path.join(__dirname, '../public/icon.png');
   mainWindow = new BrowserWindow({
     width: appConfig.bounds.width || initialWidth,
     height: appConfig.bounds.height || initialHeight,
     x: x,
     y: y,
+    icon: fs.existsSync(appIconPath) ? appIconPath : undefined,
     frame: false,                 // 윈도우 프레임/타이틀바 제거
     transparent: true,           // 투명/반투명 배경 허용
     backgroundColor: '#00000000', // 완전 투명 기본값
@@ -259,10 +313,28 @@ function createWindow() {
     }
   });
 
-  // 준비되면 즉시 표시 및 포커스
+  // 준비되면 표시 (항상 뒤로 설정 시 포커스 뺏지 않고 맨 뒤로 배치)
   mainWindow.once('ready-to-show', () => {
-    mainWindow.show();
-    mainWindow.focus();
+    if (appConfig.alwaysOnBottom) {
+      mainWindow.showInactive();
+      sendWindowToBottom(mainWindow);
+    } else {
+      mainWindow.show();
+      mainWindow.focus();
+    }
+  });
+
+  // 클릭/포커스/이동 시에도 항상 다른 프로그램 및 브라우저 뒤로 유지
+  mainWindow.on('focus', () => {
+    if (appConfig.alwaysOnBottom) {
+      sendWindowToBottom(mainWindow);
+    }
+  });
+  mainWindow.on('show', () => {
+    updateTrayMenu();
+    if (appConfig.alwaysOnBottom) {
+      sendWindowToBottom(mainWindow);
+    }
   });
 
   // 창 닫기 시 실제 종료 대신 트레이로 숨김
@@ -283,6 +355,7 @@ function createWindow() {
     if (mainWindow) {
       appConfig.bounds = mainWindow.getBounds();
       saveConfig(appConfig);
+      if (appConfig.alwaysOnBottom) sendWindowToBottom(mainWindow);
     }
   });
 
@@ -290,10 +363,10 @@ function createWindow() {
     if (mainWindow) {
       appConfig.bounds = mainWindow.getBounds();
       saveConfig(appConfig);
+      if (appConfig.alwaysOnBottom) sendWindowToBottom(mainWindow);
     }
   });
 
-  mainWindow.on('show', () => updateTrayMenu());
   mainWindow.on('hide', () => updateTrayMenu());
 }
 
@@ -346,8 +419,9 @@ function setAlwaysOnBottom(bottom) {
   appConfig.alwaysOnBottom = bottom;
   saveConfig(appConfig);
   if (mainWindow) {
+    mainWindow.setAlwaysOnTop(false);
     if (bottom) {
-      mainWindow.setAlwaysOnTop(false);
+      sendWindowToBottom(mainWindow);
     }
     mainWindow.webContents.send('always-on-bottom-changed', bottom);
   }
@@ -463,6 +537,15 @@ app.on('second-instance', () => {
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit();
+  }
+});
+
+app.on('will-quit', () => {
+  if (zOrderHelper && !zOrderHelper.killed) {
+    try {
+      zOrderHelper.stdin.end();
+      zOrderHelper.kill();
+    } catch {}
   }
 });
 

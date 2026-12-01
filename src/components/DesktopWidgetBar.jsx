@@ -2,8 +2,6 @@ import React, { useState, useRef, useEffect } from 'react'
 import {
   Pin,
   PinOff,
-  Maximize2,
-  Minimize2,
   Minus,
   X,
   Calendar,
@@ -18,7 +16,6 @@ export default function DesktopWidgetBar({
   widgetView = 'grid', // 'grid' (DesktopCal 대형) | 'compact' (슬림 위젯)
   isLocked,
   onToggleLock,
-  onToggleWidgetMode,
   onToggleViewType,
   widgetOpacity = 90,
   onChangeOpacity,
@@ -46,20 +43,20 @@ export default function DesktopWidgetBar({
 
   return (
     <div
-      className={`w-full flex items-center justify-between px-3 py-2 select-none border-b transition-colors relative z-40 ${isWidget
-        ? 'bg-black/25 dark:bg-black/40 text-white border-white/15 backdrop-blur-md rounded-t-2xl'
+      className={`w-full flex items-center justify-between px-3 py-1.5 select-none border-b transition-colors relative z-40 ${isWidget
+        ? 'bg-slate-950/25 text-white border-white/10 rounded-t-2xl'
         : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800'
         } ${isLocked ? '' : 'cursor-move'}`}
       style={{ WebkitAppRegion: isLocked ? 'no-drag' : 'drag' }}
     >
       {/* Left: Brand / Title */}
       <div className="flex items-center gap-2" style={{ WebkitAppRegion: isLocked ? 'no-drag' : 'drag' }}>
-        <div className="w-5 h-5 rounded-md bg-indigo-600 flex items-center justify-center text-white shadow-xs">
+        <div className="w-5 h-5 rounded-md bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-xs">
           <Calendar className="w-3 h-3" />
         </div>
-        <span className="text-xs font-bold tracking-tight">DailyMate</span>
+        <span className="text-xs font-bold tracking-tight drop-shadow-[0_1px_1px_rgba(0,0,0,0.4)]">DailyMate</span>
         {isWidget && (
-          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-medium">
+          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/10 text-white/80 font-medium border border-white/10">
             {widgetView === 'grid' ? '바탕화면 달력' : '미니 위젯'}
           </span>
         )}
@@ -163,20 +160,10 @@ export default function DesktopWidgetBar({
           title={isLocked ? '위치 고정 해제 (드래그 가능)' : '위치 고정 (잠금)'}
           className={`p-1 rounded-md transition-colors ${isLocked
             ? 'text-indigo-400 bg-indigo-500/20'
-            : 'text-slate-400 hover:text-white hover:bg-white/10 dark:hover:bg-slate-800'
+            : 'text-slate-300 hover:text-white hover:bg-white/10 dark:hover:bg-slate-800'
             }`}
         >
           {isLocked ? <PinOff className="w-3.5 h-3.5" /> : <Pin className="w-3.5 h-3.5" />}
-        </button>
-
-        {/* 위젯 모드 / 일반 창 모드 전환 */}
-        <button
-          type="button"
-          onClick={onToggleWidgetMode}
-          title={isWidget ? '일반 웹 창 모드로 전환' : '바탕화면 위젯 모드로 전환'}
-          className="p-1 text-slate-400 hover:text-white hover:bg-white/10 dark:hover:bg-slate-800 rounded-md transition-colors"
-        >
-          {isWidget ? <Maximize2 className="w-3.5 h-3.5" /> : <Minimize2 className="w-3.5 h-3.5" />}
         </button>
 
         {/* 설정 버튼 */}

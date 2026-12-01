@@ -13,6 +13,7 @@ import SettingsAndMyPageModal from './components/SettingsAndMyPageModal'
 import DesktopWidgetBar from './components/DesktopWidgetBar'
 import AppDownloadModal from './components/AppDownloadModal'
 import DesktopWallpaperCalendar from './components/DesktopWallpaperCalendar'
+import DailyRoutinesPanel from './components/DailyRoutinesPanel'
 import {
   getMonthSchedules,
   createSchedule,
@@ -75,6 +76,62 @@ export default function App() {
   const [settingsModalOpen, setSettingsModalOpen] = useState(false)
   const [settingsModalTab, setSettingsModalTab] = useState('profile')
   const [isDark, setIsDark] = useState(false)
+
+  // Daily Routines (매일 할 일)
+  const [dailyRoutines, setDailyRoutines] = useState(() => {
+    try {
+      const saved = localStorage.getItem('dailymate_daily_routines')
+      if (saved) {
+        const parsed = JSON.parse(saved)
+        if (Array.isArray(parsed)) return parsed
+      }
+    } catch {}
+    return []
+  })
+
+  // Sync dailyRoutines from user settings on login
+  useEffect(() => {
+    if (Array.isArray(settings.dailyRoutines)) {
+      setDailyRoutines(settings.dailyRoutines)
+      try {
+        localStorage.setItem('dailymate_daily_routines', JSON.stringify(settings.dailyRoutines))
+      } catch {}
+    }
+  }, [settings.dailyRoutines])
+
+  const persistDailyRoutines = (nextRoutines) => {
+    setDailyRoutines(nextRoutines)
+    try {
+      localStorage.setItem('dailymate_daily_routines', JSON.stringify(nextRoutines))
+    } catch {}
+    handleUpdateSettings({ ...settings, dailyRoutines: nextRoutines })
+  }
+
+  const handleAddRoutine = (title) => {
+    const newRoutine = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      title,
+      completedDate: null,
+    }
+    persistDailyRoutines([newRoutine, ...dailyRoutines])
+  }
+
+  const handleToggleRoutine = (id) => {
+    const today = getToday()
+    persistDailyRoutines(
+      dailyRoutines.map((r) =>
+        r.id === id ? { ...r, completedDate: r.completedDate === today ? null : today } : r
+      )
+    )
+  }
+
+  const handleDeleteRoutine = (id) => {
+    persistDailyRoutines(dailyRoutines.filter((r) => r.id !== id))
+  }
+
+  const handleResetRoutinesToday = () => {
+    persistDailyRoutines(dailyRoutines.map((r) => ({ ...r, completedDate: null })))
+  }
 
   // Electron Desktop Widget States
   const [isElectron, setIsElectron] = useState(() => Boolean(window.electronAPI?.isElectron))
@@ -599,6 +656,28 @@ export default function App() {
     }
   }
 
+  const handleMoveTodo = async (id, newDate) => {
+    if (!user) {
+      handleOpenAuth('login')
+      return
+    }
+    const target = allMonthTodos.find((t) => t.id === id)
+    if (!target || target.date === newDate) return
+
+    const prevDate = target.date
+    setAllMonthTodos((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, date: newDate } : t))
+    )
+    try {
+      await updateSchedule(id, { date: newDate })
+    } catch (e) {
+      setAllMonthTodos((prev) =>
+        prev.map((t) => (t.id === id ? { ...t, date: prevDate } : t))
+      )
+      alert(e.message || '일정 이동 실패')
+    }
+  }
+
   const handleOpenDetail = (todo) => {
     setSelectedDetailTodo(todo)
   }
@@ -840,12 +919,13 @@ export default function App() {
   // 1. Electron 바탕화면 위젯 모드 (DesktopCal 대형 그리드 또는 슬림 위젯)
   if (isElectron && isWidget) {
     if (widgetView === 'grid') {
+      const glassAlpha = Math.max(0.08, (widgetOpacity / 100) * 0.65).toFixed(2)
       // 1-A. 바탕화면 대형 달력 뷰 (DesktopCal 스타일: 달력 안에 일정이 보이고 취소선 표시)
       return (
         <div className="w-full h-screen p-2 select-none flex flex-col justify-start bg-transparent overflow-hidden no-scrollbar">
           <div
-            className="w-full h-full bg-black/20 dark:bg-black/35 backdrop-blur-xl border border-white/20 dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col transition-all duration-300"
-            style={{ opacity: widgetOpacity / 100 }}
+            className="w-full h-full backdrop-blur-md border border-white/15 rounded-2xl shadow-2xl overflow-hidden flex flex-col transition-all duration-300"
+            style={{ backgroundColor: `rgba(15, 23, 42, ${glassAlpha})` }}
           >
             {/* Top Window Drag & Controller Bar */}
             <DesktopWidgetBar
@@ -853,7 +933,6 @@ export default function App() {
               widgetView={widgetView}
               isLocked={isLocked}
               onToggleLock={handleToggleLock}
-              onToggleWidgetMode={handleToggleWidgetMode}
               onToggleViewType={handleToggleViewType}
               widgetOpacity={widgetOpacity}
               onChangeOpacity={handleChangeOpacity}
@@ -876,10 +955,20 @@ export default function App() {
                 onToggleTodo={handleToggle}
                 onAddTodo={handleAddTodo}
                 onDeleteTodo={handleDelete}
+                onMoveTodo={handleMoveTodo}
                 onOpenDetail={handleOpenDetail}
+                onOpenMultiModal={(dateStr) => {
+                  if (dateStr) setSelectedDate(dateStr)
+                  setMultiModalOpen(true)
+                }}
                 user={user}
                 onOpenAuth={() => handleOpenAuth('login')}
                 startOfWeek={settings.startOfWeek}
+                dailyRoutines={dailyRoutines}
+                onAddRoutine={handleAddRoutine}
+                onToggleRoutine={handleToggleRoutine}
+                onDeleteRoutine={handleDeleteRoutine}
+                onResetRoutinesToday={handleResetRoutinesToday}
               />
             </div>
           </div>
@@ -925,7 +1014,7 @@ export default function App() {
     return (
       <div className="w-full h-screen p-2 select-none flex flex-col justify-start bg-transparent overflow-hidden no-scrollbar">
         <div
-          className="w-full max-w-md mx-auto h-full bg-white/35 dark:bg-slate-900/40 backdrop-blur-2xl border border-white/30 dark:border-white/15 rounded-2xl shadow-2xl overflow-hidden flex flex-col transition-all duration-300"
+          className="widget-slim-container w-full max-w-md mx-auto h-full bg-white/35 dark:bg-slate-900/40 backdrop-blur-2xl border border-white/30 dark:border-white/15 rounded-2xl shadow-2xl overflow-hidden flex flex-col transition-all duration-300"
           style={{ opacity: widgetOpacity / 100 }}
         >
           {/* Top Window Drag & Controller Bar */}
@@ -934,7 +1023,6 @@ export default function App() {
             widgetView={widgetView}
             isLocked={isLocked}
             onToggleLock={handleToggleLock}
-            onToggleWidgetMode={handleToggleWidgetMode}
             onToggleViewType={handleToggleViewType}
             widgetOpacity={widgetOpacity}
             onChangeOpacity={handleChangeOpacity}
@@ -953,6 +1041,17 @@ export default function App() {
               totalCount={totalCount}
               completedCount={completedCount}
               progressPercent={progressPercent}
+            />
+
+            {/* Daily Routines (매일 할 일) */}
+            <DailyRoutinesPanel
+              routines={dailyRoutines}
+              todayStr={getToday()}
+              onAddRoutine={handleAddRoutine}
+              onToggleRoutine={handleToggleRoutine}
+              onDeleteRoutine={handleDeleteRoutine}
+              onResetToday={handleResetRoutinesToday}
+              variant="slim"
             />
 
             {/* Schedule Input */}
