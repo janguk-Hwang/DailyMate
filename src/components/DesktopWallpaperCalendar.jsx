@@ -14,7 +14,7 @@ import {
   Circle,
   Repeat
 } from 'lucide-react'
-import DailyRoutinesPanel from './DailyRoutinesPanel'
+import DailyRoutinesPanel, { isRoutineDoneOnDate } from './DailyRoutinesPanel'
 
 export default function DesktopWallpaperCalendar({
   currentYearMonth,
@@ -197,17 +197,35 @@ export default function DesktopWallpaperCalendar({
     return map
   }, [allMonthTodos])
 
-  const todayStr = useMemo(() => {
+  const getLocalTodayStr = () => {
     const now = new Date()
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  }
+
+  const [todayStr, setTodayStr] = useState(getLocalTodayStr)
+
+  useEffect(() => {
+    const syncToday = () => {
+      const next = getLocalTodayStr()
+      setTodayStr((prev) => (prev === next ? prev : next))
+    }
+    const timer = setInterval(syncToday, 60000)
+    window.addEventListener('focus', syncToday)
+    document.addEventListener('visibilitychange', syncToday)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('focus', syncToday)
+      document.removeEventListener('visibilitychange', syncToday)
+    }
   }, [])
 
   const currentYearNum = Number(todayStr.slice(0, 4))
   const currentMonthNum = Number(todayStr.slice(5, 7))
+  const activeRoutineDate = selectedDate || todayStr
 
   const routinesDoneCount = useMemo(
-    () => dailyRoutines.filter((r) => r.completedDate === todayStr).length,
-    [dailyRoutines, todayStr]
+    () => dailyRoutines.filter((r) => isRoutineDoneOnDate(r, activeRoutineDate)).length,
+    [dailyRoutines, activeRoutineDate]
   )
 
   // 인라인 빠른 일정 추가
@@ -632,11 +650,12 @@ export default function DesktopWallpaperCalendar({
         {showRoutines && (
           <DailyRoutinesPanel
             routines={dailyRoutines}
+            targetDate={activeRoutineDate}
             todayStr={todayStr}
             onAddRoutine={onAddRoutine}
             onToggleRoutine={onToggleRoutine}
             onDeleteRoutine={onDeleteRoutine}
-            onResetToday={onResetRoutinesToday}
+            onResetDate={onResetRoutinesToday}
             variant="widget"
           />
         )}

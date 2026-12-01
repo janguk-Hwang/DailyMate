@@ -1,19 +1,31 @@
 import { useState } from 'react'
 import { Plus, Trash2, CheckCircle2, Circle, RotateCcw, Repeat, ChevronDown, ChevronUp } from 'lucide-react'
 
+export function isRoutineDoneOnDate(routine, targetDate) {
+  if (!routine || !targetDate) return false
+  if (Array.isArray(routine.completedDates)) {
+    return routine.completedDates.includes(targetDate)
+  }
+  return routine.completedDate === targetDate
+}
+
 export default function DailyRoutinesPanel({
   routines = [],
+  targetDate,
   todayStr,
   onAddRoutine,
   onToggleRoutine,
   onDeleteRoutine,
-  onResetToday,
+  onResetDate,
   variant = 'widget', // 'widget' | 'slim'
 }) {
   const [inputValue, setInputValue] = useState('')
   const [collapsed, setCollapsed] = useState(false)
 
-  const doneCount = routines.filter((r) => r.completedDate === todayStr).length
+  const activeDate = targetDate || todayStr
+  const isToday = activeDate === todayStr
+  const shortDateLabel = activeDate ? `${Number(activeDate.slice(5, 7))}/${Number(activeDate.slice(8, 10))}` : ''
+  const doneCount = routines.filter((r) => isRoutineDoneOnDate(r, activeDate)).length
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -34,6 +46,11 @@ export default function DailyRoutinesPanel({
           >
             <Repeat className="w-3.5 h-3.5 text-indigo-500" />
             <span>매일 할 일</span>
+            {shortDateLabel && (
+              <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300 font-semibold">
+                {isToday ? '오늘' : shortDateLabel}
+              </span>
+            )}
             <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-semibold">
               {doneCount}/{routines.length}
             </span>
@@ -42,8 +59,8 @@ export default function DailyRoutinesPanel({
           {!collapsed && doneCount > 0 && (
             <button
               type="button"
-              onClick={onResetToday}
-              title="오늘 체크 초기화"
+              onClick={() => onResetDate?.(activeDate)}
+              title="이 날짜 체크 초기화"
               className="text-[10px] text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-300 flex items-center gap-0.5 cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" />
@@ -78,11 +95,11 @@ export default function DailyRoutinesPanel({
             ) : (
               <div className="space-y-1 max-h-36 overflow-y-auto no-scrollbar">
                 {routines.map((r) => {
-                  const isDone = r.completedDate === todayStr
+                  const isDone = isRoutineDoneOnDate(r, activeDate)
                   return (
                     <div
                       key={r.id}
-                      onClick={() => onToggleRoutine?.(r.id)}
+                      onClick={() => onToggleRoutine?.(r.id, activeDate)}
                       className={`group flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs cursor-pointer transition ${
                         isDone
                           ? 'bg-slate-100/70 dark:bg-slate-900/40 text-slate-400 line-through'
@@ -126,6 +143,11 @@ export default function DailyRoutinesPanel({
           <span className="text-xs font-bold tracking-tight drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]">
             매일 할 일
           </span>
+          {shortDateLabel && (
+            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/15 text-white/90 font-semibold">
+              {isToday ? '오늘' : shortDateLabel}
+            </span>
+          )}
           <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200 font-semibold">
             {doneCount}/{routines.length}
           </span>
@@ -133,8 +155,8 @@ export default function DailyRoutinesPanel({
         {doneCount > 0 && (
           <button
             type="button"
-            onClick={onResetToday}
-            title="오늘 체크 초기화"
+            onClick={() => onResetDate?.(activeDate)}
+            title="이 날짜 체크 초기화"
             className="p-1 rounded-md text-white/60 hover:text-white hover:bg-white/10 transition cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -174,11 +196,11 @@ export default function DailyRoutinesPanel({
           </div>
         ) : (
           routines.map((r) => {
-            const isDone = r.completedDate === todayStr
+            const isDone = isRoutineDoneOnDate(r, activeDate)
             return (
               <div
                 key={r.id}
-                onClick={() => onToggleRoutine?.(r.id)}
+                onClick={() => onToggleRoutine?.(r.id, activeDate)}
                 className={`group flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs cursor-pointer transition border ${
                   isDone
                     ? 'bg-white/5 text-white/45 border-white/5 line-through'

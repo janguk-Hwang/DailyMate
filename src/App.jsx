@@ -111,17 +111,28 @@ export default function App() {
     const newRoutine = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       title,
-      completedDate: null,
+      completedDates: [],
     }
     persistDailyRoutines([newRoutine, ...dailyRoutines])
   }
 
-  const handleToggleRoutine = (id) => {
-    const today = getToday()
+  const handleToggleRoutine = (id, dateStr) => {
+    const targetDate = dateStr || selectedDate || getToday()
     persistDailyRoutines(
-      dailyRoutines.map((r) =>
-        r.id === id ? { ...r, completedDate: r.completedDate === today ? null : today } : r
-      )
+      dailyRoutines.map((r) => {
+        if (r.id !== id) return r
+        const existingDates = Array.isArray(r.completedDates)
+          ? r.completedDates
+          : r.completedDate
+          ? [r.completedDate]
+          : []
+        const isDone = existingDates.includes(targetDate)
+        const nextDates = isDone
+          ? existingDates.filter((d) => d !== targetDate)
+          : [...existingDates, targetDate]
+        // 최근 60개 날짜만 유지하여 저장 용량 최적화
+        return { ...r, completedDate: undefined, completedDates: nextDates.slice(-60) }
+      })
     )
   }
 
@@ -129,8 +140,22 @@ export default function App() {
     persistDailyRoutines(dailyRoutines.filter((r) => r.id !== id))
   }
 
-  const handleResetRoutinesToday = () => {
-    persistDailyRoutines(dailyRoutines.map((r) => ({ ...r, completedDate: null })))
+  const handleResetRoutinesToday = (dateStr) => {
+    const targetDate = dateStr || selectedDate || getToday()
+    persistDailyRoutines(
+      dailyRoutines.map((r) => {
+        const existingDates = Array.isArray(r.completedDates)
+          ? r.completedDates
+          : r.completedDate
+          ? [r.completedDate]
+          : []
+        return {
+          ...r,
+          completedDate: undefined,
+          completedDates: existingDates.filter((d) => d !== targetDate),
+        }
+      })
+    )
   }
 
   // Electron Desktop Widget States
@@ -1046,11 +1071,12 @@ export default function App() {
             {/* Daily Routines (매일 할 일) */}
             <DailyRoutinesPanel
               routines={dailyRoutines}
+              targetDate={selectedDate}
               todayStr={getToday()}
               onAddRoutine={handleAddRoutine}
               onToggleRoutine={handleToggleRoutine}
               onDeleteRoutine={handleDeleteRoutine}
-              onResetToday={handleResetRoutinesToday}
+              onResetDate={handleResetRoutinesToday}
               variant="slim"
             />
 
