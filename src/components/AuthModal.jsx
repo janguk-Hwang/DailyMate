@@ -302,12 +302,31 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode 
     try {
       setErrorMsg('')
       setOauthNotice(null)
-      const res = await getOAuthUrl(provider)
+      const providerName =
+        provider === 'kakao' ? '카카오톡' : provider === 'google' ? '구글' : '네이버'
+
+      const isElectronDesktop = Boolean(
+        window.electronAPI?.startOAuthServer && window.electronAPI?.openExternal
+      )
+
+      let desktopPort = null
+      if (isElectronDesktop) {
+        const serverInfo = await window.electronAPI.startOAuthServer()
+        desktopPort = serverInfo?.port || null
+      }
+
+      const res = await getOAuthUrl(provider, desktopPort)
       if (res.configured && res.url) {
-        window.location.href = res.url
+        if (isElectronDesktop) {
+          await window.electronAPI.openExternal(res.url)
+          setOauthNotice({
+            provider: providerName,
+            message: '기본 브라우저에서 로그인을 진행해 주세요. 완료되면 바탕화면 위젯에 자동으로 로그인됩니다.',
+          })
+        } else {
+          window.location.href = res.url
+        }
       } else {
-        const providerName =
-          provider === 'kakao' ? '카카오톡' : provider === 'google' ? '구글' : '네이버'
         setOauthNotice({
           provider: providerName,
           message: res.message || `${providerName} OAuth 연동 키가 .env에 아직 설정되지 않았습니다.`,

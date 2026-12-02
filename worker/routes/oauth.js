@@ -5,6 +5,28 @@ function getBaseUrl(request, env, key) {
   return new URL(request.url).origin
 }
 
+function buildOAuthState(desktopPort) {
+  const nonce = Math.random().toString(36).substring(2, 12)
+  const portNum = Number(desktopPort)
+  if (Number.isInteger(portNum) && portNum >= 1024 && portNum <= 65535) {
+    return `desktop_${portNum}_${nonce}`
+  }
+  return nonce
+}
+
+function getOAuthRedirectTarget(state, clientUrl) {
+  if (typeof state === 'string') {
+    const match = state.match(/^desktop_(\d{4,5})_[a-z0-9]+$/i)
+    if (match) {
+      const portNum = Number(match[1])
+      if (portNum >= 1024 && portNum <= 65535) {
+        return `http://127.0.0.1:${portNum}/auth-callback`
+      }
+    }
+  }
+  return `${clientUrl}/`
+}
+
 async function findOrCreateSocialUser(db, provider, providerId, name, email) {
   const existing = await db
     .prepare('SELECT id, username, name, email, provider, avatar FROM users WHERE provider = ? AND provider_id = ?')
@@ -53,6 +75,7 @@ export async function handleOAuthRoutes(request, env, pathname) {
   const secret = getJwtSecret(env)
   const redirectBase = getBaseUrl(request, env, 'REDIRECT_BASE_URL')
   const clientUrl = getBaseUrl(request, env, 'CLIENT_URL')
+  const desktopPort = urlObj.searchParams.get('desktop_port')
 
   // ---------------- Google OAuth ----------------
   if (pathname === '/api/auth/google/url') {
@@ -65,20 +88,23 @@ export async function handleOAuthRoutes(request, env, pathname) {
     }
     const redirectUri = `${redirectBase}/api/auth/google/callback`
     const scope = encodeURIComponent('openid profile email')
-    const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=${scope}&access_type=offline`
+    const state = buildOAuthState(desktopPort)
+    const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=${scope}&access_type=offline&state=${encodeURIComponent(state)}`
     return jsonResponse({ configured: true, url: authUrl })
   }
 
   if (pathname === '/api/auth/google/callback') {
     const code = urlObj.searchParams.get('code')
+    const state = urlObj.searchParams.get('state')
     const error = urlObj.searchParams.get('error')
     const errorDesc = urlObj.searchParams.get('error_description')
+    const redirectTarget = getOAuthRedirectTarget(state, clientUrl)
 
     if (error) {
-      return Response.redirect(`${clientUrl}/?auth_error=${encodeURIComponent(`구글 로그인 실패: ${errorDesc || error}`)}`, 302)
+      return Response.redirect(`${redirectTarget}?auth_error=${encodeURIComponent(`구글 로그인 실패: ${errorDesc || error}`)}`, 302)
     }
     if (!code) {
-      return Response.redirect(`${clientUrl}/?auth_error=${encodeURIComponent('Google 인증 코드가 전달되지 않았습니다.')}`, 302)
+      return Response.redirect(`${redirectTarget}?auth_error=${encodeURIComponent('Google 인증 코드가 전달되지 않았습니다.')}`, 302)
     }
 
     try {
@@ -106,9 +132,9 @@ export async function handleOAuthRoutes(request, env, pathname) {
       const user = await findOrCreateSocialUser(db, 'google', profile.id, profile.name, profile.email)
       const token = await signJwt({ id: user.id, name: user.name, provider: 'google' }, secret)
 
-      return Response.redirect(`${clientUrl}/?token=${token}`, 302)
+      return Response.redirect(`${redirectTarget}?token=${token}`, 302)
     } catch (err) {
-      return Response.redirect(`${clientUrl}/?auth_error=${encodeURIComponent(`구글 로그인 실패 (${err.message})`)}`, 302)
+      return Response.redirect(`${redirectTarget}?auth_error=${encodeURIComponent(`구글 로그인 실패 (${err.message})`)}`, 302)
     }
   }
 
@@ -122,20 +148,23 @@ export async function handleOAuthRoutes(request, env, pathname) {
       })
     }
     const redirectUri = `${redirectBase}/api/auth/kakao/callback`
-    const authUrl = `https://kauth.kakao.com/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code`
+    const state = buildOAuthState(desktopPort)
+    const authUrl = `https://kauth.kakao.com/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&state=${encodeURIComponent(state)}`
     return jsonResponse({ configured: true, url: authUrl })
   }
 
   if (pathname === '/api/auth/kakao/callback') {
     const code = urlObj.searchParams.get('code')
+    const state = urlObj.searchParams.get('state')
     const error = urlObj.searchParams.get('error')
     const errorDesc = urlObj.searchParams.get('error_description')
+    const redirectTarget = getOAuthRedirectTarget(state, clientUrl)
 
     if (error) {
-      return Response.redirect(`${clientUrl}/?auth_error=${encodeURIComponent(`카카오 로그인 실패: ${errorDesc || error}`)}`, 302)
+      return Response.redirect(`${redirectTarget}?auth_error=${encodeURIComponent(`카카오 로그인 실패: ${errorDesc || error}`)}`, 302)
     }
     if (!code) {
-      return Response.redirect(`${clientUrl}/?auth_error=${encodeURIComponent('카카오 인증 코드가 전달되지 않았습니다.')}`, 302)
+      return Response.redirect(`${redirectTarget}?auth_error=${encodeURIComponent('카카오 인증 코드가 전달되지 않았습니다.')}`, 302)
     }
 
     try {
@@ -173,9 +202,9 @@ export async function handleOAuthRoutes(request, env, pathname) {
       const user = await findOrCreateSocialUser(db, 'kakao', profile.id, nickname, email)
       const token = await signJwt({ id: user.id, name: user.name, provider: 'kakao' }, secret)
 
-      return Response.redirect(`${clientUrl}/?token=${token}`, 302)
+      return Response.redirect(`${redirectTarget}?token=${token}`, 302)
     } catch (err) {
-      return Response.redirect(`${clientUrl}/?auth_error=${encodeURIComponent(`카카오 로그인 실패 (${err.message})`)}`, 302)
+      return Response.redirect(`${redirectTarget}?auth_error=${encodeURIComponent(`카카오 로그인 실패 (${err.message})`)}`, 302)
     }
   }
 
@@ -189,8 +218,8 @@ export async function handleOAuthRoutes(request, env, pathname) {
       })
     }
     const redirectUri = `${redirectBase}/api/auth/naver/callback`
-    const state = Math.random().toString(36).substring(2, 12)
-    const authUrl = `https://nid.naver.com/oauth2.0/authorize?response_type=code&client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}`
+    const state = buildOAuthState(desktopPort)
+    const authUrl = `https://nid.naver.com/oauth2.0/authorize?response_type=code&client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${encodeURIComponent(state)}`
     return jsonResponse({ configured: true, url: authUrl })
   }
 
@@ -199,12 +228,13 @@ export async function handleOAuthRoutes(request, env, pathname) {
     const state = urlObj.searchParams.get('state') || 'state'
     const error = urlObj.searchParams.get('error')
     const errorDesc = urlObj.searchParams.get('error_description')
+    const redirectTarget = getOAuthRedirectTarget(state, clientUrl)
 
     if (error) {
-      return Response.redirect(`${clientUrl}/?auth_error=${encodeURIComponent(`네이버 로그인 실패: ${errorDesc || error}`)}`, 302)
+      return Response.redirect(`${redirectTarget}?auth_error=${encodeURIComponent(`네이버 로그인 실패: ${errorDesc || error}`)}`, 302)
     }
     if (!code) {
-      return Response.redirect(`${clientUrl}/?auth_error=${encodeURIComponent('네이버 인증 코드가 전달되지 않았습니다.')}`, 302)
+      return Response.redirect(`${redirectTarget}?auth_error=${encodeURIComponent('네이버 인증 코드가 전달되지 않았습니다.')}`, 302)
     }
 
     try {
@@ -226,9 +256,9 @@ export async function handleOAuthRoutes(request, env, pathname) {
       const user = await findOrCreateSocialUser(db, 'naver', profile.id, nickname, email)
       const token = await signJwt({ id: user.id, name: user.name, provider: 'naver' }, secret)
 
-      return Response.redirect(`${clientUrl}/?token=${token}`, 302)
+      return Response.redirect(`${redirectTarget}?token=${token}`, 302)
     } catch (err) {
-      return Response.redirect(`${clientUrl}/?auth_error=${encodeURIComponent(`네이버 로그인 실패 (${err.message})`)}`, 302)
+      return Response.redirect(`${redirectTarget}?auth_error=${encodeURIComponent(`네이버 로그인 실패 (${err.message})`)}`, 302)
     }
   }
 

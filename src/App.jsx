@@ -372,10 +372,23 @@ export default function App() {
     }
     window.addEventListener('online', handleOnline)
 
+    const unsubOAuth = window.electronAPI?.onOAuthCallback?.((payload) => {
+      if (cancelled) return
+      if (payload?.token) {
+        setToken(payload.token)
+        setAuthModalOpen(false)
+        setOauthError(null)
+        checkAuth(0)
+      } else if (payload?.authError) {
+        setOauthError(payload.authError)
+      }
+    })
+
     return () => {
       cancelled = true
       if (retryTimer) clearTimeout(retryTimer)
       window.removeEventListener('online', handleOnline)
+      unsubOAuth?.()
     }
   }, [])
 

@@ -1,6 +1,7 @@
-const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, dialog } = require('electron');
+const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, dialog, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const http = require('http');
 const { spawn } = require('child_process');
 const { autoUpdater } = require('electron-updater');
 
@@ -296,6 +297,14 @@ function createWindow() {
     console.error('did-fail-load:', code, desc);
   });
 
+  // 외부 링크(window.open / target="_blank")는 기본 브라우저에서 열기
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (typeof url === 'string' && (url.startsWith('https://') || url.startsWith('http://'))) {
+      shell.openExternal(url).catch(() => {});
+    }
+    return { action: 'deny' };
+  });
+
   // OAuth 로그인 완료 후 Cloudflare 리다이렉트(?token=... / ?auth_error=...)를 로컬 위젯으로 복귀 및 영구 저장
   mainWindow.webContents.on('did-navigate', (_event, navUrl) => {
     try {
@@ -521,6 +530,119 @@ ipcMain.on('close-app', () => {
 
 ipcMain.handle('get-app-version', () => app.getVersion());
 
+let oauthServer = null;
+let oauthServerTimer = null;
+
+function closeOAuthServer() {
+  if (oauthServerTimer) {
+    clearTimeout(oauthServerTimer);
+    oauthServerTimer = null;
+  }
+  if (oauthServer) {
+    try {
+      oauthServer.close();
+    } catch {}
+    oauthServer = null;
+  }
+}
+
+function renderOAuthCallbackHtml(success, message) {
+  const title = success ? 'DailyMate 로그인 완료' : 'DailyMate 로그인 오류';
+  const color = success ? '#1F7A54' : '#D94E34';
+  const safeMsg = String(message || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  return `<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>${title}</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #FAF9F6; color: #181715; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+    .card { background: #fff; border: 1px solid #E6E4DD; border-radius: 12px; padding: 28px 32px; max-width: 420px; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+    h1 { font-size: 18px; margin: 0 0 10px; color: ${color}; }
+    p { font-size: 13px; color: #57544D; line-height: 1.6; margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>${title}</h1>
+    <p>${safeMsg}</p>
+  </div>
+  ${success ? '<script>setTimeout(function(){ window.close(); }, 1500);</script>' : ''}
+</body>
+</html>`;
+}
+
+function startOAuthServer() {
+  closeOAuthServer();
+  return new Promise((resolve, reject) => {
+    const server = http.createServer((req, res) => {
+      try {
+        const reqUrl = new URL(req.url || '/', 'http://127.0.0.1');
+        if (reqUrl.pathname !== '/auth-callback') {
+          res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+          res.end('Not Found');
+          return;
+        }
+
+        const token = reqUrl.searchParams.get('token');
+        const authError = reqUrl.searchParams.get('auth_error');
+
+        if (token) {
+          appConfig.authToken = token;
+          saveConfig(appConfig);
+          if (mainWindow && !mainWindow.isDestroyed()) {
+            mainWindow.webContents.send('oauth-callback', { token });
+          }
+          res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+          res.end(renderOAuthCallbackHtml(true, '로그인이 완료되었습니다. 이 창을 닫고 DailyMate 바탕화면 위젯으로 돌아가셔도 됩니다.'));
+        } else {
+          const errMsg = authError || '인증 정보를 받지 못했습니다.';
+          if (mainWindow && !mainWindow.isDestroyed()) {
+            mainWindow.webContents.send('oauth-callback', { authError: errMsg });
+          }
+          res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+          res.end(renderOAuthCallbackHtml(false, errMsg));
+        }
+      } catch (err) {
+        res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Internal Server Error');
+      } finally {
+        setTimeout(() => closeOAuthServer(), 500);
+      }
+    });
+
+    server.on('error', (err) => {
+      closeOAuthServer();
+      reject(err);
+    });
+
+    server.listen(0, '127.0.0.1', () => {
+      const address = server.address();
+      if (!address || typeof address === 'string') {
+        closeOAuthServer();
+        reject(new Error('Failed to bind local OAuth callback port'));
+        return;
+      }
+      oauthServer = server;
+      oauthServerTimer = setTimeout(() => closeOAuthServer(), 5 * 60 * 1000);
+      resolve({ port: address.port });
+    });
+  });
+}
+
+ipcMain.handle('start-oauth-server', () => startOAuthServer());
+
+ipcMain.handle('open-external', async (_event, targetUrl) => {
+  if (typeof targetUrl !== 'string' || (!targetUrl.startsWith('https://') && !targetUrl.startsWith('http://'))) {
+    throw new Error('Invalid external URL');
+  }
+  await shell.openExternal(targetUrl);
+  return true;
+});
+
 ipcMain.handle('check-for-updates', async () => {
   if (!app.isPackaged) {
     return { status: 'dev', version: app.getVersion() };
@@ -664,6 +786,7 @@ app.on('window-all-closed', () => {
 });
 
 app.on('will-quit', () => {
+  closeOAuthServer();
   if (zOrderHelper && !zOrderHelper.killed) {
     try {
       zOrderHelper.stdin.end();

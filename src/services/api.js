@@ -172,8 +172,9 @@ export async function getCurrentUser() {
 }
 
 // 7. Get OAuth Login URL
-export async function getOAuthUrl(provider) {
-  const res = await apiFetch(`/api/auth/${provider}/url`)
+export async function getOAuthUrl(provider, desktopPort = null) {
+  const qs = desktopPort ? `?desktop_port=${encodeURIComponent(desktopPort)}` : ''
+  const res = await apiFetch(`/api/auth/${provider}/url${qs}`)
   const text = await res.text()
   let data = {}
   if (text) {

@@ -10,6 +10,13 @@ contextBridge.exposeInMainWorld('electronAPI', {
   setAlwaysOnBottom: (bottom) => ipcRenderer.send('set-always-on-bottom', bottom),
   setAutoStart: (enabled) => ipcRenderer.send('set-auto-start', enabled),
   saveAuthToken: (token) => ipcRenderer.send('save-auth-token', token),
+  startOAuthServer: () => ipcRenderer.invoke('start-oauth-server'),
+  openExternal: (url) => ipcRenderer.invoke('open-external', url),
+  onOAuthCallback: (callback) => {
+    const handler = (_event, payload) => callback(payload);
+    ipcRenderer.on('oauth-callback', handler);
+    return () => ipcRenderer.removeListener('oauth-callback', handler);
+  },
   minimizeToTray: () => ipcRenderer.send('minimize-to-tray'),
   closeApp: () => ipcRenderer.send('close-app'),
   getAppVersion: () => ipcRenderer.invoke('get-app-version'),

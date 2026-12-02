@@ -100,6 +100,28 @@ async function findOrCreateSocialUser(provider, providerId, name, email) {
 }
 
 // ---------------- Google OAuth ----------------
+function buildOAuthState(desktopPort) {
+  const nonce = Math.random().toString(36).substring(2, 12)
+  const portNum = Number(desktopPort)
+  if (Number.isInteger(portNum) && portNum >= 1024 && portNum <= 65535) {
+    return `desktop_${portNum}_${nonce}`
+  }
+  return nonce
+}
+
+function getOAuthRedirectTarget(state, clientUrl) {
+  if (typeof state === 'string') {
+    const match = state.match(/^desktop_(\d{4,5})_[a-z0-9]+$/i)
+    if (match) {
+      const portNum = Number(match[1])
+      if (portNum >= 1024 && portNum <= 65535) {
+        return `http://127.0.0.1:${portNum}/auth-callback`
+      }
+    }
+  }
+  return `${clientUrl}/`
+}
+
 router.get('/google/url', (req, res) => {
   const clientId = cleanEnv(process.env.GOOGLE_CLIENT_ID)
   if (!clientId) {
@@ -111,22 +133,24 @@ router.get('/google/url', (req, res) => {
 
   const redirectUri = `${getRedirectBase(req)}/api/auth/google/callback`
   const scope = encodeURIComponent('openid profile email')
-  const url = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=${scope}&access_type=offline`
+  const state = buildOAuthState(req.query.desktop_port)
+  const url = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=${scope}&access_type=offline&state=${encodeURIComponent(state)}`
 
   res.json({ configured: true, url })
 })
 
 router.get('/google/callback', async (req, res) => {
-  const { code, error, error_description } = req.query
+  const { code, state, error, error_description } = req.query
   const clientUrl = getClientUrl(req)
+  const redirectTarget = getOAuthRedirectTarget(state, clientUrl)
 
   if (error) {
     const detail = error_description || error
-    return res.redirect(`${clientUrl}/?auth_error=${encodeURIComponent(`구글 로그인 실패: ${detail}`)}`)
+    return res.redirect(`${redirectTarget}?auth_error=${encodeURIComponent(`구글 로그인 실패: ${detail}`)}`)
   }
 
   if (!code) {
-    return res.redirect(`${clientUrl}/?auth_error=${encodeURIComponent('Google 인증 코드가 전달되지 않았습니다.')}`)
+    return res.redirect(`${redirectTarget}?auth_error=${encodeURIComponent('Google 인증 코드가 전달되지 않았습니다.')}`)
   }
 
   try {
@@ -154,11 +178,11 @@ router.get('/google/callback', async (req, res) => {
       { expiresIn: '30d' }
     )
 
-    res.redirect(`${clientUrl}/?token=${token}`)
+    res.redirect(`${redirectTarget}?token=${token}`)
   } catch (err) {
     const errorDetail = extractOAuthError(err, '구글 로그인 처리에 실패했습니다.')
     console.error('[Google OAuth Error]:', err.response?.data || err.message)
-    res.redirect(`${clientUrl}/?auth_error=${encodeURIComponent(errorDetail)}`)
+    res.redirect(`${redirectTarget}?auth_error=${encodeURIComponent(errorDetail)}`)
   }
 })
 
@@ -173,22 +197,24 @@ router.get('/kakao/url', (req, res) => {
   }
 
   const redirectUri = `${getRedirectBase(req)}/api/auth/kakao/callback`
-  const url = `https://kauth.kakao.com/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code`
+  const state = buildOAuthState(req.query.desktop_port)
+  const url = `https://kauth.kakao.com/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&state=${encodeURIComponent(state)}`
 
   res.json({ configured: true, url })
 })
 
 router.get('/kakao/callback', async (req, res) => {
-  const { code, error, error_description } = req.query
+  const { code, state, error, error_description } = req.query
   const clientUrl = getClientUrl(req)
+  const redirectTarget = getOAuthRedirectTarget(state, clientUrl)
 
   if (error) {
     const detail = error_description || error
-    return res.redirect(`${clientUrl}/?auth_error=${encodeURIComponent(`카카오 로그인 실패: ${detail}`)}`)
+    return res.redirect(`${redirectTarget}?auth_error=${encodeURIComponent(`카카오 로그인 실패: ${detail}`)}`)
   }
 
   if (!code) {
-    return res.redirect(`${clientUrl}/?auth_error=${encodeURIComponent('카카오 인증 코드가 전달되지 않았습니다.')}`)
+    return res.redirect(`${redirectTarget}?auth_error=${encodeURIComponent('카카오 인증 코드가 전달되지 않았습니다.')}`)
   }
 
   try {
@@ -228,11 +254,11 @@ router.get('/kakao/callback', async (req, res) => {
       { expiresIn: '30d' }
     )
 
-    res.redirect(`${clientUrl}/?token=${token}`)
+    res.redirect(`${redirectTarget}?token=${token}`)
   } catch (err) {
     const errorDetail = extractOAuthError(err, '카카오 로그인 처리에 실패했습니다.')
     console.error('[Kakao OAuth Error]:', err.response?.data || err.message)
-    res.redirect(`${clientUrl}/?auth_error=${encodeURIComponent(errorDetail)}`)
+    res.redirect(`${redirectTarget}?auth_error=${encodeURIComponent(errorDetail)}`)
   }
 })
 
@@ -247,8 +273,8 @@ router.get('/naver/url', (req, res) => {
   }
 
   const redirectUri = `${getRedirectBase(req)}/api/auth/naver/callback`
-  const state = Math.random().toString(36).substring(2, 12)
-  const url = `https://nid.naver.com/oauth2.0/authorize?response_type=code&client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}`
+  const state = buildOAuthState(req.query.desktop_port)
+  const url = `https://nid.naver.com/oauth2.0/authorize?response_type=code&client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${encodeURIComponent(state)}`
 
   res.json({ configured: true, url })
 })
@@ -256,14 +282,15 @@ router.get('/naver/url', (req, res) => {
 router.get('/naver/callback', async (req, res) => {
   const { code, state, error, error_description } = req.query
   const clientUrl = getClientUrl(req)
+  const redirectTarget = getOAuthRedirectTarget(state, clientUrl)
 
   if (error) {
     const detail = error_description || error
-    return res.redirect(`${clientUrl}/?auth_error=${encodeURIComponent(`네이버 로그인 실패: ${detail}`)}`)
+    return res.redirect(`${redirectTarget}?auth_error=${encodeURIComponent(`네이버 로그인 실패: ${detail}`)}`)
   }
 
   if (!code) {
-    return res.redirect(`${clientUrl}/?auth_error=${encodeURIComponent('네이버 인증 코드가 전달되지 않았습니다.')}`)
+    return res.redirect(`${redirectTarget}?auth_error=${encodeURIComponent('네이버 인증 코드가 전달되지 않았습니다.')}`)
   }
 
   try {
@@ -298,11 +325,11 @@ router.get('/naver/callback', async (req, res) => {
       { expiresIn: '30d' }
     )
 
-    res.redirect(`${clientUrl}/?token=${token}`)
+    res.redirect(`${redirectTarget}?token=${token}`)
   } catch (err) {
     const errorDetail = extractOAuthError(err, '네이버 로그인 처리에 실패했습니다.')
     console.error('[Naver OAuth Error]:', err.response?.data || err.message)
-    res.redirect(`${clientUrl}/?auth_error=${encodeURIComponent(errorDetail)}`)
+    res.redirect(`${redirectTarget}?auth_error=${encodeURIComponent(errorDetail)}`)
   }
 })
 
