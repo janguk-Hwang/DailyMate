@@ -403,30 +403,31 @@ export default function SettingsAndMyPageModal({
       onMouseUp={handleBackdropMouseUp}
       onClick={handleBackdropClick}
     >
-      <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/90 dark:border-slate-800 w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden text-slate-800 dark:text-slate-100 transition-colors">
+      <div className="bg-white dark:bg-[#14171F] rounded-2xl shadow-2xl border border-neutral-200/85 dark:border-white/[0.08] w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden text-neutral-900 dark:text-neutral-100 transition-colors">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/60 dark:bg-slate-800/50 flex-shrink-0">
+        <div className="px-5 py-4 border-b border-neutral-200/70 dark:border-white/[0.08] flex items-center justify-between bg-neutral-50/70 dark:bg-white/[0.02] flex-shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold">
-              {activeTab === 'profile' && <User className="w-5 h-5" />}
-              {activeTab === 'settings' && <SettingsIcon className="w-5 h-5" />}
-              {activeTab === 'security' && <Shield className="w-5 h-5" />}
-              {activeTab === 'about' && <Info className="w-5 h-5" />}
+            <div className="w-9 h-9 rounded-xl bg-neutral-100 dark:bg-white/[0.06] text-neutral-700 dark:text-neutral-200 flex items-center justify-center font-bold">
+              {activeTab === 'profile' && <User className="w-4.5 h-4.5" />}
+              {activeTab === 'settings' && <SettingsIcon className="w-4.5 h-4.5" />}
+              {activeTab === 'security' && <Shield className="w-4.5 h-4.5" />}
+              {activeTab === 'about' && <Info className="w-4.5 h-4.5" />}
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
+              <h2 className="text-base sm:text-lg font-bold text-neutral-900 dark:text-white tracking-tight">
                 {activeTab === 'profile' && '마이페이지 & 통계'}
                 {activeTab === 'settings' && '캘린더 환경설정'}
                 {activeTab === 'security' && '계정 및 보안'}
                 {activeTab === 'about' && '서비스 안내 & 제보'}
               </h2>
-              <p className="text-[11px] text-slate-400 dark:text-slate-500 font-medium">개인 맞춤 설정과 일정 데이터를 관리합니다</p>
+              <p className="text-[11px] text-neutral-400 dark:text-neutral-500 font-medium">개인 맞춤 설정과 일정 데이터를 관리합니다</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
+            aria-label="닫기"
+            className="p-2 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/[0.06] rounded-lg transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>

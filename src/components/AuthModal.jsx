@@ -326,30 +326,31 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode 
       onMouseUp={handleBackdropMouseUp}
       onClick={handleBackdropClick}
     >
-      <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-100 dark:border-slate-800 overflow-hidden transition-all transform duration-200">
+      <div className="relative w-full max-w-md bg-white dark:bg-[#14171F] rounded-2xl shadow-2xl border border-neutral-200/85 dark:border-white/[0.08] overflow-hidden transition-all transform duration-200">
         {/* Header Bar */}
-        <div className="relative px-4.5 pt-5 pb-3.5 sm:px-6 sm:pt-6 sm:pb-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-800 text-white">
+        <div className="relative px-5 pt-5 pb-4 sm:px-6 border-b border-neutral-200/70 dark:border-white/[0.08] bg-neutral-50/70 dark:bg-white/[0.02]">
           <button
             type="button"
             onClick={handleClose}
-            className="absolute top-4 right-4 sm:top-5 sm:right-5 p-1.5 rounded-full text-indigo-200 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            aria-label="닫기"
+            className="absolute top-4 right-4 sm:top-5 sm:right-5 p-1.5 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4.5 h-4.5" />
           </button>
           <div className="flex items-center gap-2 mb-1">
-            <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6 text-indigo-200" />
-            <h2 className="text-lg sm:text-xl font-bold tracking-tight">
+            <ShieldCheck className="w-5 h-5 text-neutral-700 dark:text-neutral-200" />
+            <h2 className="text-lg font-bold text-neutral-900 dark:text-white tracking-tight">
               {mode === 'login' ? '로그인' : '회원가입'}
             </h2>
           </div>
-          <p className="text-[11px] sm:text-xs text-indigo-100/90">
+          <p className="text-[11px] sm:text-xs text-neutral-500 dark:text-neutral-400">
             {mode === 'login'
               ? '로그인하여 나만의 개인 일정을 안전하게 관리하세요.'
-              : '간단한 정보와 전화번호 인증으로 회원가입을 완료하세요.'}
+              : '간단한 정보와 이메일 인증으로 회원가입을 완료하세요.'}
           </p>
 
           {/* Mode Switch Tabs */}
-          <div className="flex mt-3.5 sm:mt-4 p-1 bg-indigo-900/40 rounded-xl gap-1">
+          <div className="flex mt-3.5 p-1 bg-neutral-200/60 dark:bg-white/[0.06] rounded-xl gap-1">
             <button
               type="button"
               onClick={() => {
@@ -358,8 +359,8 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode 
               }}
               className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                 mode === 'login'
-                  ? 'bg-white text-indigo-700 shadow-sm'
-                  : 'text-indigo-200 hover:text-white'
+                  ? 'bg-white dark:bg-white/[0.12] text-neutral-900 dark:text-white shadow-2xs'
+                  : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
               }`}
             >
               로그인
@@ -372,8 +373,8 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode 
               }}
               className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                 mode === 'signup'
-                  ? 'bg-white text-indigo-700 shadow-sm'
-                  : 'text-indigo-200 hover:text-white'
+                  ? 'bg-white dark:bg-white/[0.12] text-neutral-900 dark:text-white shadow-2xs'
+                  : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
               }`}
             >
               일반 회원가입

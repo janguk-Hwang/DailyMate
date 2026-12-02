@@ -174,7 +174,18 @@ export async function getCurrentUser() {
 // 7. Get OAuth Login URL
 export async function getOAuthUrl(provider) {
   const res = await apiFetch(`/api/auth/${provider}/url`)
-  const data = await res.json()
+  const text = await res.text()
+  let data = {}
+  if (text) {
+    try {
+      data = JSON.parse(text)
+    } catch {
+      data = {}
+    }
+  }
+  if (!res.ok) {
+    throw new Error(data.error || `소셜 로그인 서버 응답 오류 (${res.status})`)
+  }
   return data
 }
 

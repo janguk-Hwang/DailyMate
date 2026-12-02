@@ -224,17 +224,23 @@ export default function App() {
   // Dark Mode Sync Effect with Silky Smooth Transition
   useEffect(() => {
     const applyTheme = (dark) => {
-      // 1. 최신 브라우저 View Transitions API (크로스페이드)
+      // 1. 최신 브라우저 View Transitions API (크로스페이드, AbortError 안전 처리)
       if (document.startViewTransition) {
-        document.startViewTransition(() => {
-          setIsDark(dark)
-          if (dark) {
-            document.documentElement.classList.add('dark')
-          } else {
-            document.documentElement.classList.remove('dark')
-          }
-        })
-        return
+        try {
+          const transition = document.startViewTransition(() => {
+            setIsDark(dark)
+            if (dark) {
+              document.documentElement.classList.add('dark')
+            } else {
+              document.documentElement.classList.remove('dark')
+            }
+          })
+          transition?.ready?.catch(() => {})
+          transition?.finished?.catch(() => {})
+          return
+        } catch {
+          // fallback below
+        }
       }
 
       // 2. Fallback: 부드러운 CSS 트랜지션 클래스 부여
@@ -1035,12 +1041,17 @@ export default function App() {
       )
     }
 
-    // 1-B. 슬림 사이드 위젯 모드 (기존 위젯 유지, 스크롤바 완전 숨김)
+    // 1-B. 슬림 사이드 위젯 모드 (배경 알파값만 조절해 텍스트 선명도 유지)
+    const slimBgAlpha = Math.max(0.15, (widgetOpacity / 100) * 0.78).toFixed(2)
     return (
       <div className="w-full h-screen p-2 select-none flex flex-col justify-start bg-transparent overflow-hidden no-scrollbar">
         <div
-          className="widget-slim-container w-full max-w-md mx-auto h-full bg-white/35 dark:bg-slate-900/40 backdrop-blur-2xl border border-white/30 dark:border-white/15 rounded-2xl shadow-2xl overflow-hidden flex flex-col transition-all duration-300"
-          style={{ opacity: widgetOpacity / 100 }}
+          className="widget-slim-container w-full max-w-md mx-auto h-full backdrop-blur-2xl border border-white/25 dark:border-white/15 rounded-2xl shadow-2xl overflow-hidden flex flex-col transition-all duration-300"
+          style={{
+            backgroundColor: isDark
+              ? `rgba(15, 23, 42, ${slimBgAlpha})`
+              : `rgba(255, 255, 255, ${slimBgAlpha})`,
+          }}
         >
           {/* Top Window Drag & Controller Bar */}
           <DesktopWidgetBar
@@ -1249,7 +1260,7 @@ export default function App() {
 
   // 2. 일반 웹 브라우저 & Electron 일반 창 모드
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-indigo-50/40 to-slate-200 dark:bg-none dark:bg-slate-950 py-3.5 sm:py-10 px-3 sm:px-6 transition-colors duration-300">
+    <div className="min-h-screen bg-[#F7F7F5] dark:bg-[#0C0E12] py-4 sm:py-9 px-3.5 sm:px-6 transition-colors duration-300">
       <div className="max-w-2xl mx-auto">
         {/* Electron일 경우 상단 위젯 바 표시 */}
         {isElectron && (
@@ -1259,7 +1270,6 @@ export default function App() {
               widgetView={widgetView}
               isLocked={isLocked}
               onToggleLock={handleToggleLock}
-              onToggleWidgetMode={handleToggleWidgetMode}
               onToggleViewType={handleToggleViewType}
               widgetOpacity={widgetOpacity}
               onChangeOpacity={handleChangeOpacity}
@@ -1324,31 +1334,44 @@ export default function App() {
 
         {/* Not Logged In Callout */}
         {!user && !authLoading && (
-          <div className="bg-gradient-to-r from-indigo-500 to-indigo-600 dark:from-indigo-700 dark:to-indigo-800 text-white rounded-2xl p-4 sm:p-5 mb-4 sm:mb-6 shadow-md shadow-indigo-200/50 dark:shadow-none flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4">
+          <div className="bg-white dark:bg-[#14171F] border border-neutral-200/85 dark:border-white/[0.08] rounded-2xl p-4 sm:p-5 mb-3.5 sm:mb-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4">
             <div className="flex items-start sm:items-center gap-3 text-left">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
-                <Lock className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-white" />
+              <div className="w-9 h-9 rounded-xl bg-neutral-100 dark:bg-white/[0.06] flex items-center justify-center flex-shrink-0 text-neutral-700 dark:text-neutral-200">
+                <Lock className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="font-bold text-sm tracking-tight flex items-center gap-1.5">
-                  <span>나만의 비공개 캘린더</span>
-                  <Sparkles className="w-3.5 h-3.5 text-indigo-200" />
+                <h3 className="font-bold text-sm text-neutral-900 dark:text-white tracking-tight">
+                  나만의 비공개 캘린더
                 </h3>
-                <p className="text-xs text-indigo-100 mt-0.5 leading-relaxed">
-                  로그인하시면 나만 볼 수 있는 개인 일정을 안전하게 등록하고 관리할 수 있습니다.
+                <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5 leading-relaxed">
+                  로그인하시면 개인 일정을 안전하게 동기화하고 관리할 수 있습니다.
                 </p>
               </div>
             </div>
             <button
               type="button"
               onClick={() => handleOpenAuth('login')}
-              className="w-full sm:w-auto px-4 py-2.5 bg-white text-indigo-600 hover:bg-indigo-50 font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5 flex-shrink-0 cursor-pointer"
+              className="w-full sm:w-auto px-4 py-2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 hover:bg-neutral-800 dark:hover:bg-neutral-200 font-semibold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5 flex-shrink-0 cursor-pointer"
             >
               <LogIn className="w-3.5 h-3.5" />
               <span>로그인하고 시작하기</span>
             </button>
           </div>
         )}
+
+        {/* Daily Routines (매일 할 일) in Web Mode */}
+        <div className="mb-3.5 sm:mb-5">
+          <DailyRoutinesPanel
+            routines={dailyRoutines}
+            targetDate={selectedDate}
+            todayStr={getToday()}
+            onAddRoutine={handleAddRoutine}
+            onToggleRoutine={handleToggleRoutine}
+            onDeleteRoutine={handleDeleteRoutine}
+            onResetDate={handleResetRoutinesToday}
+            variant="slim"
+          />
+        </div>
 
         {/* Schedule Input (일정 등록) */}
         <TodoInput
