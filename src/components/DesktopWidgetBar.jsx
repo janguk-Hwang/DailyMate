@@ -8,7 +8,8 @@ import {
   Settings,
   LayoutGrid,
   Square,
-  Droplets
+  Droplets,
+  Layers
 } from 'lucide-react'
 
 export default function DesktopWidgetBar({
@@ -16,6 +17,7 @@ export default function DesktopWidgetBar({
   widgetView = 'grid', // 'grid' (DesktopCal 대형) | 'compact' (슬림 위젯)
   isLocked,
   onToggleLock,
+  onToggleWidgetMode,
   onToggleViewType,
   widgetOpacity = 90,
   onChangeOpacity,
@@ -67,6 +69,18 @@ export default function DesktopWidgetBar({
         className="flex items-center gap-1"
         style={{ WebkitAppRegion: 'no-drag' }}
       >
+        {!isWidget && onToggleWidgetMode && (
+          <button
+            type="button"
+            onClick={onToggleWidgetMode}
+            title="바탕화면 위젯 모드로 돌아가기"
+            className="p-1 px-2 rounded-md transition-colors flex items-center gap-1 text-[11px] font-semibold bg-[#181715] text-white hover:bg-[#2E2C28] dark:bg-[#F3F1EC] dark:text-[#181715] dark:hover:bg-[#E2DFD7] cursor-pointer"
+          >
+            <Layers className="w-3.5 h-3.5" />
+            <span>위젯 모드</span>
+          </button>
+        )}
+
         {isWidget && onToggleViewType && (
           <button
             type="button"
@@ -154,7 +168,9 @@ export default function DesktopWidgetBar({
           title={isLocked ? '위치 고정 해제 (드래그 가능)' : '위치 고정 (잠금)'}
           className={`p-1 rounded-md transition-colors cursor-pointer ${isLocked
             ? 'text-[#F27B63] bg-[#D94E34]/20'
-            : 'text-white/70 hover:text-white hover:bg-white/10'
+            : isWidget
+              ? 'text-white/70 hover:text-white hover:bg-white/10'
+              : 'text-[#57544D] dark:text-[#B5B1A8] hover:text-[#181715] dark:hover:text-[#F3F1EC] hover:bg-[#F2F0EB] dark:hover:bg-[#242320]'
             }`}
         >
           {isLocked ? <PinOff className="w-3.5 h-3.5" /> : <Pin className="w-3.5 h-3.5" />}
@@ -166,7 +182,10 @@ export default function DesktopWidgetBar({
             type="button"
             onClick={onOpenSettings}
             title="설정"
-            className="p-1 text-slate-400 hover:text-white hover:bg-white/10 dark:hover:bg-slate-800 rounded-md transition-colors"
+            className={`p-1 rounded-md transition-colors cursor-pointer ${isWidget
+              ? 'text-white/70 hover:text-white hover:bg-white/10'
+              : 'text-[#57544D] dark:text-[#B5B1A8] hover:text-[#181715] dark:hover:text-[#F3F1EC] hover:bg-[#F2F0EB] dark:hover:bg-[#242320]'
+              }`}
           >
             <Settings className="w-3.5 h-3.5" />
           </button>
@@ -177,7 +196,10 @@ export default function DesktopWidgetBar({
           type="button"
           onClick={onMinimizeToTray}
           title="트레이로 최소화"
-          className="p-1 text-slate-400 hover:text-white hover:bg-white/10 dark:hover:bg-slate-800 rounded-md transition-colors"
+          className={`p-1 rounded-md transition-colors cursor-pointer ${isWidget
+            ? 'text-white/70 hover:text-white hover:bg-white/10'
+            : 'text-[#57544D] dark:text-[#B5B1A8] hover:text-[#181715] dark:hover:text-[#F3F1EC] hover:bg-[#F2F0EB] dark:hover:bg-[#242320]'
+            }`}
         >
           <Minus className="w-3.5 h-3.5" />
         </button>
@@ -187,7 +209,10 @@ export default function DesktopWidgetBar({
           type="button"
           onClick={onClose}
           title="닫기 (트레이로 최소화)"
-          className="p-1 text-slate-400 hover:text-rose-400 hover:bg-white/10 dark:hover:bg-slate-800 rounded-md transition-colors"
+          className={`p-1 rounded-md transition-colors cursor-pointer ${isWidget
+            ? 'text-white/70 hover:text-rose-400 hover:bg-white/10'
+            : 'text-[#57544D] dark:text-[#B5B1A8] hover:text-rose-500 hover:bg-[#F2F0EB] dark:hover:bg-[#242320]'
+            }`}
         >
           <X className="w-3.5 h-3.5" />
         </button>

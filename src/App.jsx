@@ -977,6 +977,7 @@ export default function App() {
               widgetView={widgetView}
               isLocked={isLocked}
               onToggleLock={handleToggleLock}
+              onToggleWidgetMode={handleToggleWidgetMode}
               onToggleViewType={handleToggleViewType}
               widgetOpacity={widgetOpacity}
               onChangeOpacity={handleChangeOpacity}
@@ -1072,6 +1073,7 @@ export default function App() {
             widgetView={widgetView}
             isLocked={isLocked}
             onToggleLock={handleToggleLock}
+            onToggleWidgetMode={handleToggleWidgetMode}
             onToggleViewType={handleToggleViewType}
             widgetOpacity={widgetOpacity}
             onChangeOpacity={handleChangeOpacity}
@@ -1283,6 +1285,7 @@ export default function App() {
               widgetView={widgetView}
               isLocked={isLocked}
               onToggleLock={handleToggleLock}
+              onToggleWidgetMode={handleToggleWidgetMode}
               onToggleViewType={handleToggleViewType}
               widgetOpacity={widgetOpacity}
               onChangeOpacity={handleChangeOpacity}
