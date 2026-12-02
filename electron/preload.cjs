@@ -12,6 +12,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   saveAuthToken: (token) => ipcRenderer.send('save-auth-token', token),
   minimizeToTray: () => ipcRenderer.send('minimize-to-tray'),
   closeApp: () => ipcRenderer.send('close-app'),
+  getAppVersion: () => ipcRenderer.invoke('get-app-version'),
+  checkForUpdates: () => ipcRenderer.invoke('check-for-updates'),
 
   onWidgetModeChanged: (callback) => {
     const handler = (_event, val) => callback(val);

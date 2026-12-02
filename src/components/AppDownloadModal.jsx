@@ -6,8 +6,8 @@ export default function AppDownloadModal({ isOpen, onClose }) {
 
   const handleDownload = () => {
     const link = document.createElement('a')
-    link.href = 'https://github.com/janguk-Hwang/DailyMate/releases/latest/download/DailyMate.Setup.1.0.0.exe'
-    link.download = 'DailyMate.Setup.1.0.0.exe'
+    link.href = 'https://github.com/janguk-Hwang/DailyMate/releases/latest/download/DailyMate-Setup.exe'
+    link.download = 'DailyMate-Setup.exe'
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
@@ -100,7 +100,7 @@ export default function AppDownloadModal({ isOpen, onClose }) {
               <span>Windows 설치 파일 다운로드 (.exe)</span>
             </button>
             <p className="text-[10px] text-center text-[#8C8880] dark:text-[#7D7970] mt-2">
-              Windows 10 / 11 64-bit 지원
+              Windows 10 / 11 64-bit 지원 · 기존 설치 시 자동 덮어쓰기 및 자동 업데이트 지원
             </p>
           </div>
         </div>

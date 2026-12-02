@@ -1,7 +1,8 @@
-const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage } = require('electron');
+const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { spawn } = require('child_process');
+const { autoUpdater } = require('electron-updater');
 
 // 단일 인스턴스 락 (중복 실행 방지)
 const gotTheLock = app.requestSingleInstanceLock();
@@ -186,6 +187,12 @@ function updateTrayMenu() {
       label: '새로고침',
       click: () => {
         if (mainWindow) mainWindow.reload();
+      }
+    },
+    {
+      label: `업데이트 확인 (v${app.getVersion()})`,
+      click: () => {
+        checkForUpdatesManually();
       }
     },
     {
@@ -512,10 +519,125 @@ ipcMain.on('close-app', () => {
   app.quit();
 });
 
+ipcMain.handle('get-app-version', () => app.getVersion());
+
+ipcMain.handle('check-for-updates', async () => {
+  if (!app.isPackaged) {
+    return { status: 'dev', version: app.getVersion() };
+  }
+  try {
+    const result = await autoUpdater.checkForUpdates();
+    return {
+      status: 'checked',
+      version: app.getVersion(),
+      updateInfo: result?.updateInfo || null,
+    };
+  } catch (err) {
+    return { status: 'error', message: err?.message || '업데이트 확인 실패' };
+  }
+});
+
+// 자동 업데이트 (electron-updater)
+let isManualUpdateCheck = false;
+let updateInterval = null;
+
+function setupAutoUpdater() {
+  if (!app.isPackaged) return;
+
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+
+  autoUpdater.on('update-available', (info) => {
+    if (isManualUpdateCheck) {
+      isManualUpdateCheck = false;
+      dialog.showMessageBox(mainWindow || undefined, {
+        type: 'info',
+        title: 'DailyMate 업데이트',
+        message: `새 버전(v${info.version})이 확인되어 백그라운드에서 다운로드 중입니다.`,
+        buttons: ['확인']
+      }).catch(() => {});
+    }
+  });
+
+  autoUpdater.on('update-not-available', () => {
+    if (isManualUpdateCheck) {
+      isManualUpdateCheck = false;
+      dialog.showMessageBox(mainWindow || undefined, {
+        type: 'info',
+        title: 'DailyMate 업데이트',
+        message: `현재 최신 버전(v${app.getVersion()})을 사용 중입니다.`,
+        buttons: ['확인']
+      }).catch(() => {});
+    }
+  });
+
+  autoUpdater.on('error', (err) => {
+    console.error('AutoUpdater error:', err);
+    if (isManualUpdateCheck) {
+      isManualUpdateCheck = false;
+      dialog.showMessageBox(mainWindow || undefined, {
+        type: 'warning',
+        title: 'DailyMate 업데이트',
+        message: '업데이트 서버에 연결하지 못했습니다. 잠시 후 다시 시도해주세요.',
+        buttons: ['확인']
+      }).catch(() => {});
+    }
+  });
+
+  autoUpdater.on('update-downloaded', (info) => {
+    dialog.showMessageBox(mainWindow || undefined, {
+      type: 'info',
+      title: '업데이트 준비 완료',
+      message: `DailyMate v${info.version} 버전이 다운로드되었습니다.`,
+      detail: '지금 재시작하여 새 버전으로 업데이트하시겠습니까? (나중에를 선택하면 앱 종료 시 자동으로 업데이트됩니다.)',
+      buttons: ['지금 재시작', '나중에'],
+      defaultId: 0,
+      cancelId: 1
+    }).then(({ response }) => {
+      if (response === 0) {
+        app.isQuitting = true;
+        autoUpdater.quitAndInstall(false, true);
+      }
+    }).catch(() => {});
+  });
+
+  // 실행 후 3초 뒤 초기 업데이트 확인, 이후 4시간마다 확인
+  setTimeout(() => {
+    autoUpdater.checkForUpdatesAndNotify().catch(() => {});
+  }, 3000);
+
+  updateInterval = setInterval(() => {
+    autoUpdater.checkForUpdatesAndNotify().catch(() => {});
+  }, 4 * 60 * 60 * 1000);
+}
+
+function checkForUpdatesManually() {
+  if (!app.isPackaged) {
+    dialog.showMessageBox(mainWindow || undefined, {
+      type: 'info',
+      title: 'DailyMate 업데이트',
+      message: `개발 모드에서는 자동 업데이트가 비활성화됩니다. (현재 v${app.getVersion()})`,
+      buttons: ['확인']
+    }).catch(() => {});
+    return;
+  }
+  isManualUpdateCheck = true;
+  autoUpdater.checkForUpdates().catch(() => {});
+}
+
 // App lifecycle
+app.on('before-quit', () => {
+  app.isQuitting = true;
+  if (updateInterval) {
+    clearInterval(updateInterval);
+    updateInterval = null;
+  }
+});
+
 app.whenReady().then(() => {
   createTray();
   createWindow();
+  setupAutoUpdater();
 
   // 자동 실행 설정 동기화 (패키징된 실제 앱에서만 Windows 시작프로그램 등록)
   applyLoginItem(appConfig.autoStart);
