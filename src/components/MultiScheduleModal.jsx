@@ -10,7 +10,6 @@ import {
   AlertCircle,
   Loader2,
   CalendarDays,
-  Sparkles,
 } from 'lucide-react'
 
 // Helper to format Date to YYYY-MM-DD in local time
@@ -223,40 +222,46 @@ export default function MultiScheduleModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-xs"
       onMouseDown={handleBackdropMouseDown}
       onMouseUp={handleBackdropMouseUp}
       onClick={handleBackdropClick}
     >
-      <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-100 dark:border-slate-800 overflow-hidden transition-all">
+      <div className="relative w-full max-w-lg bg-white dark:bg-[#1A1918] rounded-xl shadow-2xl border border-[#E6E4DD] dark:border-[#2A2926] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="px-4.5 pt-5 pb-3.5 sm:px-6 sm:pt-6 sm:pb-4 bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-800 text-white relative">
-          <button
-            type="button"
-            onClick={onClose}
-            className="absolute top-4 right-4 sm:top-5 sm:right-5 p-1.5 rounded-full text-indigo-200 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
-          <div className="flex items-center gap-2 mb-1">
-            <CalendarDays className="w-5 h-5 sm:w-6 sm:h-6 text-indigo-200" />
-            <h2 className="text-lg sm:text-xl font-bold tracking-tight">다중 / 반복 일정 등록</h2>
+        <div className="px-5 pt-4 pb-3.5 border-b border-[#E6E4DD] dark:border-[#2A2926]">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <div className="flex items-center gap-2">
+                <CalendarDays className="w-4 h-4 text-[#D94E34] dark:text-[#E65C40]" />
+                <h2 className="text-sm sm:text-base font-bold text-[#181715] dark:text-[#F3F1EC] tracking-tight">
+                  다중 · 반복 일정 등록
+                </h2>
+              </div>
+              <p className="text-[11px] text-[#6B6860] dark:text-[#9C988E] mt-1">
+                기간, 요일 반복, 또는 여러 날짜를 선택해 한 번에 등록합니다.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1.5 rounded-lg text-[#8C8880] hover:text-[#181715] dark:hover:text-[#F3F1EC] hover:bg-[#F2F0EB] dark:hover:bg-[#242320] transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
-          <p className="text-[11px] sm:text-xs text-indigo-100/90">
-            기간 일정, 매주 요일 반복, 또는 원하는 여러 날을 선택해 한 번에 등록하세요.
-          </p>
 
           {/* Mode Switch Tabs */}
-          <div className="flex mt-3.5 sm:mt-4 p-1 bg-indigo-900/40 rounded-xl gap-1">
+          <div className="flex mt-3.5 p-0.5 bg-[#EAE7E0]/80 dark:bg-[#141312] rounded-lg gap-0.5">
             <button
               type="button"
               onClick={() => {
                 setTab('range')
                 setErrorMsg('')
               }}
-              className={`flex-1 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1 ${tab === 'range'
-                ? 'bg-white text-indigo-700 shadow-sm'
-                : 'text-indigo-200 hover:text-white'
+              className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${tab === 'range'
+                ? 'bg-white dark:bg-[#262523] text-[#181715] dark:text-[#F3F1EC] font-semibold shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
+                : 'text-[#6B6860] dark:text-[#9C988E] hover:text-[#181715] dark:hover:text-[#F3F1EC]'
                 }`}
             >
               <CalendarRange className="w-3.5 h-3.5" />
@@ -268,9 +273,9 @@ export default function MultiScheduleModal({
                 setTab('weekly')
                 setErrorMsg('')
               }}
-              className={`flex-1 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1 ${tab === 'weekly'
-                ? 'bg-white text-indigo-700 shadow-sm'
-                : 'text-indigo-200 hover:text-white'
+              className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${tab === 'weekly'
+                ? 'bg-white dark:bg-[#262523] text-[#181715] dark:text-[#F3F1EC] font-semibold shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
+                : 'text-[#6B6860] dark:text-[#9C988E] hover:text-[#181715] dark:hover:text-[#F3F1EC]'
                 }`}
             >
               <Repeat className="w-3.5 h-3.5" />
@@ -282,9 +287,9 @@ export default function MultiScheduleModal({
                 setTab('custom')
                 setErrorMsg('')
               }}
-              className={`flex-1 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1 ${tab === 'custom'
-                ? 'bg-white text-indigo-700 shadow-sm'
-                : 'text-indigo-200 hover:text-white'
+              className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${tab === 'custom'
+                ? 'bg-white dark:bg-[#262523] text-[#181715] dark:text-[#F3F1EC] font-semibold shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
+                : 'text-[#6B6860] dark:text-[#9C988E] hover:text-[#181715] dark:hover:text-[#F3F1EC]'
                 }`}
             >
               <Calendar className="w-3.5 h-3.5" />
@@ -294,79 +299,89 @@ export default function MultiScheduleModal({
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-3.5 sm:space-y-4 max-h-[75vh] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
           {errorMsg && (
-            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2">
+            <div className="p-3 rounded-lg bg-[#FDF1EE] dark:bg-[#2F1D1B] border border-[#F5C6BE] dark:border-[#5C2B27] text-[#B93820] dark:text-[#F27B63] text-xs flex items-start gap-2">
               <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
               <span>{errorMsg}</span>
             </div>
           )}
 
-          {/* Title & Priority */}
+          {/* Title */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-              일정 제목 <span className="text-red-500">*</span>
-              <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400 ml-1.5">
-                (,로 구분 시 여러 개 등록)
+            <label className="block text-xs font-semibold text-[#181715] dark:text-[#F3F1EC] mb-1.5">
+              일정 제목 <span className="text-[#D94E34]">*</span>
+              <span className="text-[11px] font-normal text-[#8C8880] dark:text-[#7D7970] ml-1.5">
+                (쉼표로 여러 개 입력)
               </span>
             </label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="예: 프로젝트 스프린트, 운동, 학원 수업 (쉼표로 구분)"
-              className="w-full px-3.5 sm:px-4 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-800 text-slate-800 dark:text-slate-100"
+              placeholder="예: 운동, 독서, 주간 회의"
+              className="w-full px-3.5 py-2 bg-[#FAF9F6] dark:bg-[#141312] border border-[#E6E4DD] dark:border-[#2E2D2A] rounded-lg text-sm focus:outline-none focus:border-[#D94E34] dark:focus:border-[#E65C40] focus:bg-white dark:focus:bg-[#1A1918] text-[#181715] dark:text-[#F3F1EC]"
               required
             />
             {titleItems.length > 1 && (
-              <div className="mt-1.5 flex items-center gap-1.5 text-[11px] text-indigo-600 dark:text-indigo-400 font-medium">
-                <span>💡 {titleItems.length}개 일정 인식:</span>
-                <span className="text-slate-600 dark:text-slate-400 font-normal truncate">
-                  {titleItems.join(' • ')}
-                </span>
+              <div className="mt-1.5 flex items-center gap-1.5 text-[11px] text-[#6B6860] dark:text-[#9C988E]">
+                <span className="font-semibold text-[#B93820] dark:text-[#F27B63]">{titleItems.length}개 항목:</span>
+                <span className="truncate">{titleItems.join(' · ')}</span>
               </div>
             )}
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">우선순위</label>
-            <select
-              value={priority}
-              onChange={(e) => setPriority(e.target.value)}
-              className="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
-            >
-              <option value="high">우선순위: 높음 🔴</option>
-              <option value="medium">우선순위: 보통 🟡</option>
-              <option value="low">우선순위: 낮음 🟢</option>
-            </select>
+            <label className="block text-xs font-semibold text-[#181715] dark:text-[#F3F1EC] mb-1.5">우선순위</label>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { value: 'high', label: '높음', dot: 'bg-[#C93B3B]' },
+                { value: 'medium', label: '보통', dot: 'bg-[#D9822B]' },
+                { value: 'low', label: '낮음', dot: 'bg-[#2D8A5E]' },
+              ].map((p) => (
+                <button
+                  key={p.value}
+                  type="button"
+                  onClick={() => setPriority(p.value)}
+                  className={`py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 border transition-colors cursor-pointer ${
+                    priority === p.value
+                      ? 'bg-[#181715] dark:bg-[#F3F1EC] border-transparent text-white dark:text-[#181715]'
+                      : 'bg-[#FAF9F6] dark:bg-[#141312] border-[#E6E4DD] dark:border-[#2A2926] text-[#57544D] dark:text-[#B5B1A8] hover:bg-[#F2F0EB] dark:hover:bg-[#22211F]'
+                  }`}
+                >
+                  <span className={`w-2 h-2 rounded-full ${p.dot}`} />
+                  <span>{p.label}</span>
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* TAB 1: Date Range */}
           {tab === 'range' && (
-            <div className="p-3.5 sm:p-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl space-y-2.5 sm:space-y-3">
-              <div className="font-semibold text-xs text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                <CalendarRange className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                <span>연속된 기간 설정</span>
+            <div className="p-3.5 bg-[#FAF9F6] dark:bg-[#141312] border border-[#E6E4DD] dark:border-[#2A2926] rounded-lg space-y-2.5">
+              <div className="font-semibold text-xs text-[#181715] dark:text-[#F3F1EC] flex items-center gap-1.5">
+                <CalendarRange className="w-3.5 h-3.5 text-[#D94E34] dark:text-[#E65C40]" />
+                <span>연속 기간 설정</span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">시작일</label>
+                  <label className="block text-[11px] text-[#6B6860] dark:text-[#9C988E] mb-1">시작일</label>
                   <input
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-slate-200"
+                    className="w-full px-3 py-1.5 bg-white dark:bg-[#1A1918] border border-[#E6E4DD] dark:border-[#2E2D2A] rounded-lg text-xs focus:outline-none focus:border-[#D94E34] text-[#181715] dark:text-[#F3F1EC]"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">종료일</label>
+                  <label className="block text-[11px] text-[#6B6860] dark:text-[#9C988E] mb-1">종료일</label>
                   <input
                     type="date"
                     value={endDate}
                     min={startDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-slate-200"
+                    className="w-full px-3 py-1.5 bg-white dark:bg-[#1A1918] border border-[#E6E4DD] dark:border-[#2E2D2A] rounded-lg text-xs focus:outline-none focus:border-[#D94E34] text-[#181715] dark:text-[#F3F1EC]"
                     required
                   />
                 </div>
@@ -376,16 +391,15 @@ export default function MultiScheduleModal({
 
           {/* TAB 2: Weekly Repeat */}
           {tab === 'weekly' && (
-            <div className="p-3.5 sm:p-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl space-y-2.5 sm:space-y-3">
-              <div className="font-semibold text-xs text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                <Repeat className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                <span>매주 반복 요일 및 기간 설정</span>
+            <div className="p-3.5 bg-[#FAF9F6] dark:bg-[#141312] border border-[#E6E4DD] dark:border-[#2A2926] rounded-lg space-y-3">
+              <div className="font-semibold text-xs text-[#181715] dark:text-[#F3F1EC] flex items-center gap-1.5">
+                <Repeat className="w-3.5 h-3.5 text-[#D94E34] dark:text-[#E65C40]" />
+                <span>반복 요일 및 기간</span>
               </div>
 
-              {/* Day of Week Selectors */}
               <div>
-                <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1.5">
-                  반복할 요일 (다중 선택)
+                <label className="block text-[11px] text-[#6B6860] dark:text-[#9C988E] mb-1.5">
+                  요일 선택
                 </label>
                 <div className="grid grid-cols-7 gap-1">
                   {DAYS_OF_WEEK.map((day) => {
@@ -396,11 +410,11 @@ export default function MultiScheduleModal({
                         type="button"
                         key={day.value}
                         onClick={() => toggleDay(day.value)}
-                        className={`py-2 text-xs font-bold rounded-xl transition-all cursor-pointer active:scale-95 ${isSelected
-                          ? 'bg-indigo-600 text-white shadow-sm'
+                        className={`py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${isSelected
+                          ? 'bg-[#D94E34] text-white'
                           : isWeekend
-                            ? 'bg-white dark:bg-slate-800 text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
-                            : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
+                            ? 'bg-white dark:bg-[#1A1918] text-[#C93B3B] dark:text-[#E86363] hover:bg-[#F2F0EB] dark:hover:bg-[#242320] border border-[#E6E4DD] dark:border-[#2A2926]'
+                            : 'bg-white dark:bg-[#1A1918] text-[#181715] dark:text-[#F3F1EC] hover:bg-[#F2F0EB] dark:hover:bg-[#242320] border border-[#E6E4DD] dark:border-[#2A2926]'
                           }`}
                       >
                         {day.label}
@@ -409,32 +423,31 @@ export default function MultiScheduleModal({
                   })}
                 </div>
                 {selectedDays.length === 0 && (
-                  <p className="text-[11px] text-indigo-600 dark:text-indigo-400 mt-1.5 font-medium">
-                    ※ 반복할 요일을 최소 1개 이상 선택해주세요.
+                  <p className="text-[11px] text-[#B93820] dark:text-[#F27B63] mt-1.5 font-medium">
+                    반복할 요일을 최소 1개 선택해주세요.
                   </p>
                 )}
               </div>
 
-              {/* Range for repeat */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">반복 시작일</label>
+                  <label className="block text-[11px] text-[#6B6860] dark:text-[#9C988E] mb-1">시작일</label>
                   <input
                     type="date"
                     value={weeklyStart}
                     onChange={(e) => setWeeklyStart(e.target.value)}
-                    className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-slate-200"
+                    className="w-full px-3 py-1.5 bg-white dark:bg-[#1A1918] border border-[#E6E4DD] dark:border-[#2E2D2A] rounded-lg text-xs focus:outline-none focus:border-[#D94E34] text-[#181715] dark:text-[#F3F1EC]"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">반복 종료일</label>
+                  <label className="block text-[11px] text-[#6B6860] dark:text-[#9C988E] mb-1">종료일</label>
                   <input
                     type="date"
                     value={weeklyEnd}
                     min={weeklyStart}
                     onChange={(e) => setWeeklyEnd(e.target.value)}
-                    className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-slate-200"
+                    className="w-full px-3 py-1.5 bg-white dark:bg-[#1A1918] border border-[#E6E4DD] dark:border-[#2E2D2A] rounded-lg text-xs focus:outline-none focus:border-[#D94E34] text-[#181715] dark:text-[#F3F1EC]"
                     required
                   />
                 </div>
@@ -444,10 +457,10 @@ export default function MultiScheduleModal({
 
           {/* TAB 3: Custom Multiple Dates */}
           {tab === 'custom' && (
-            <div className="p-3.5 sm:p-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl space-y-2.5 sm:space-y-3">
-              <div className="font-semibold text-xs text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                <Calendar className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                <span>원하는 날짜를 선택하여 목록에 추가</span>
+            <div className="p-3.5 bg-[#FAF9F6] dark:bg-[#141312] border border-[#E6E4DD] dark:border-[#2A2926] rounded-lg space-y-2.5">
+              <div className="font-semibold text-xs text-[#181715] dark:text-[#F3F1EC] flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-[#D94E34] dark:text-[#E65C40]" />
+                <span>날짜 직접 선택</span>
               </div>
 
               <div className="flex gap-2">
@@ -455,31 +468,30 @@ export default function MultiScheduleModal({
                   type="date"
                   value={pickDateInput}
                   onChange={(e) => setPickDateInput(e.target.value)}
-                  className="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-slate-200"
+                  className="flex-1 px-3 py-1.5 bg-white dark:bg-[#1A1918] border border-[#E6E4DD] dark:border-[#2E2D2A] rounded-lg text-xs focus:outline-none focus:border-[#D94E34] text-[#181715] dark:text-[#F3F1EC]"
                 />
                 <button
                   type="button"
                   onClick={handleAddCustomDate}
-                  className="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer flex-shrink-0"
+                  className="px-3 py-1.5 bg-[#181715] dark:bg-[#F3F1EC] text-white dark:text-[#181715] rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer flex-shrink-0"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>추가</span>
                 </button>
               </div>
 
-              {/* Selected Dates Chips */}
               {customDates.length > 0 ? (
                 <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto pt-1">
                   {customDates.map((d) => (
                     <span
                       key={d}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 rounded-lg text-[11px] font-medium"
+                      className="inline-flex items-center gap-1 px-2 py-1 bg-white dark:bg-[#1A1918] border border-[#E6E4DD] dark:border-[#2E2D2A] text-[#181715] dark:text-[#F3F1EC] rounded-md text-[11px] font-medium tabular-nums"
                     >
                       <span>{d}</span>
                       <button
                         type="button"
                         onClick={() => handleRemoveCustomDate(d)}
-                        className="text-slate-400 hover:text-rose-500 cursor-pointer p-0.5"
+                        className="text-[#8C8880] hover:text-[#C93B3B] cursor-pointer p-0.5"
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -487,51 +499,48 @@ export default function MultiScheduleModal({
                   ))}
                 </div>
               ) : (
-                <p className="text-[11px] text-slate-400 italic">
-                  위에서 날짜를 선택하고 [추가]를 눌러주세요.
+                <p className="text-[11px] text-[#8C8880] dark:text-[#7D7970]">
+                  위에서 날짜를 선택하고 추가를 눌러주세요.
                 </p>
               )}
             </div>
           )}
 
           {/* Summary Preview Box */}
-          <div className="p-3 bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60 rounded-2xl flex flex-col xs:flex-row items-start xs:items-center justify-between gap-1 text-xs">
-            <div className="flex items-center gap-1.5 text-indigo-800 dark:text-indigo-200 font-semibold">
-              <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400 flex-shrink-0" />
+          <div className="px-3.5 py-2.5 bg-[#F2F0EB] dark:bg-[#22211F] rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
+            <div className="flex items-center gap-1.5 text-[#181715] dark:text-[#F3F1EC] font-medium">
               <span>등록 예정:</span>
-              <span className="font-extrabold text-sm text-indigo-950 dark:text-indigo-100 font-mono">
+              <span className="font-bold">
                 {computedDates.length}일
-                {titleItems.length > 1 && ` × ${titleItems.length}개 일정`}
+                {titleItems.length > 1 && ` × ${titleItems.length}개`}
               </span>
-            </div>
-            <div className="flex items-center gap-2">
               {computedDates.length > 0 && (
-                <span className="text-[11px] text-indigo-600 dark:text-indigo-400 font-medium">
+                <span className="text-[11px] text-[#6B6860] dark:text-[#9C988E]">
                   ({computedDates[0]} ~ {computedDates[computedDates.length - 1]})
                 </span>
               )}
-              <span className="font-bold px-2 py-0.5 bg-indigo-600 text-white rounded-lg text-[11px]">
-                총 {computedDates.length * (titleItems.length || 1)}건
-              </span>
             </div>
+            <span className="font-semibold px-2 py-0.5 bg-[#181715] dark:bg-[#F3F1EC] text-white dark:text-[#181715] rounded text-[11px]">
+              총 {computedDates.length * (titleItems.length || 1)}건
+            </span>
           </div>
 
           {/* Submit Button */}
           <button
             type="submit"
             disabled={loading || computedDates.length === 0 || titleItems.length === 0}
-            className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-sm shadow-md shadow-indigo-200 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 active:scale-[0.99]"
+            className="w-full py-2.5 bg-[#D94E34] hover:bg-[#C23E25] text-white font-semibold rounded-lg text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40"
           >
             {loading ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>일괄 등록 처리 중...</span>
+                <span>등록 중...</span>
               </>
             ) : (
               <span>
                 {titleItems.length > 1
-                  ? `총 ${computedDates.length * titleItems.length}건 일괄 등록 (${computedDates.length}일 × ${titleItems.length}개)`
-                  : `총 ${computedDates.length}개 날짜에 일괄 등록`}
+                  ? `총 ${computedDates.length * titleItems.length}건 일괄 등록`
+                  : `${computedDates.length}일 일정 등록`}
               </span>
             )}
           </button>

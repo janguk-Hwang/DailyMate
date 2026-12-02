@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect } from 'react'
+﻿import { useState, useMemo, useRef, useEffect } from 'react'
 import {
   ChevronLeft,
   ChevronRight,
@@ -333,9 +333,9 @@ export default function DesktopWallpaperCalendar({
                         }}
                         className={`py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                           isSelectedMonth
-                            ? 'bg-indigo-500 text-white shadow-sm'
+                            ? 'bg-[#D94E34] text-white shadow-sm'
                             : isRealCurrentMonth
-                            ? 'bg-white/15 text-indigo-300 border border-indigo-400/40'
+                            ? 'bg-white/15 text-[#F27B63] border border-[#E65C40]/40'
                             : 'text-white/80 hover:bg-white/10 hover:text-white'
                         }`}
                       >
@@ -382,7 +382,7 @@ export default function DesktopWallpaperCalendar({
           <button
             type="button"
             onClick={handleGoToday}
-            className="px-2.5 py-1 text-xs font-bold rounded-lg text-white bg-indigo-500/80 hover:bg-indigo-500 border border-indigo-400/30 transition cursor-pointer shadow-xs"
+            className="px-2.5 py-1 text-xs font-bold rounded-lg text-white bg-[#D94E34]/80 hover:bg-[#D94E34] border border-[#E65C40]/30 transition cursor-pointer shadow-xs"
           >
             오늘
           </button>
@@ -394,7 +394,7 @@ export default function DesktopWallpaperCalendar({
             title="연속 기간 / 요일 반복 / 여러 날짜 일정 등록"
             className="px-2.5 py-1 text-xs font-semibold rounded-lg text-white/90 bg-white/10 hover:bg-white/20 border border-white/15 transition cursor-pointer flex items-center gap-1"
           >
-            <CalendarRange className="w-3.5 h-3.5 text-indigo-300" />
+            <CalendarRange className="w-3.5 h-3.5 text-[#F27B63]" />
             <span>기간/반복</span>
           </button>
         </div>
@@ -408,11 +408,11 @@ export default function DesktopWallpaperCalendar({
             title="매일 할 일 패널 열기/닫기"
             className={`px-2.5 py-1 text-xs font-semibold rounded-lg border transition cursor-pointer flex items-center gap-1.5 ${
               showRoutines
-                ? 'bg-indigo-500/30 text-white border-indigo-400/40'
+                ? 'bg-[#D94E34]/30 text-white border-[#E65C40]/40'
                 : 'bg-white/10 text-white/80 hover:text-white hover:bg-white/15 border-white/15'
             }`}
           >
-            <Repeat className="w-3.5 h-3.5 text-indigo-300" />
+            <Repeat className="w-3.5 h-3.5 text-[#F27B63]" />
             <span>매일 할 일</span>
             <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-white/15 text-white font-bold">
               {routinesDoneCount}/{dailyRoutines.length}
@@ -423,7 +423,7 @@ export default function DesktopWallpaperCalendar({
             <button
               type="button"
               onClick={onOpenAuth}
-              className="flex items-center gap-1 px-3 py-1 text-xs font-semibold bg-indigo-600/90 text-white rounded-lg hover:bg-indigo-600 transition cursor-pointer shadow-xs border border-indigo-400/30"
+              className="flex items-center gap-1 px-3 py-1 text-xs font-semibold bg-[#D94E34]/90 text-white rounded-lg hover:bg-[#D94E34] transition cursor-pointer shadow-xs border border-[#E65C40]/30"
             >
               <Lock className="w-3 h-3" />
               <span>로그인하여 동기화</span>
@@ -513,7 +513,7 @@ export default function DesktopWallpaperCalendar({
                     <span
                       className={`text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] ${
                         isToday
-                          ? 'bg-indigo-500 text-white shadow-sm font-black'
+                          ? 'bg-[#D94E34] text-white shadow-sm font-black'
                           : isSunCol
                           ? 'text-rose-400 font-extrabold'
                           : isSatCol
@@ -564,7 +564,7 @@ export default function DesktopWallpaperCalendar({
                           }
                         }}
                         onBlur={() => handleQuickAdd(cell.fullDate)}
-                        className="w-full px-1.5 py-1 text-[11px] bg-slate-900/95 text-white border border-indigo-400 rounded-md shadow-lg focus:outline-none font-medium placeholder-white/50"
+                        className="w-full px-1.5 py-1 text-[11px] bg-slate-900/95 text-white border border-[#E65C40] rounded-md shadow-lg focus:outline-none font-medium placeholder-white/50"
                       />
                     </div>
                   )}
@@ -630,7 +630,7 @@ export default function DesktopWallpaperCalendar({
                           {isCompleted ? (
                             <CheckCircle2 className="w-3 h-3 text-emerald-400/70 flex-shrink-0" />
                           ) : (
-                            <Circle className="w-2.5 h-2.5 text-white/45 group-hover/todo:text-indigo-300 flex-shrink-0" />
+                            <Circle className="w-2.5 h-2.5 text-white/45 group-hover/todo:text-[#F27B63] flex-shrink-0" />
                           )}
 
                           <span className="truncate flex-1 font-medium drop-shadow-[0_1px_1px_rgba(0,0,0,0.65)]">
@@ -679,7 +679,7 @@ export default function DesktopWallpaperCalendar({
                 }}
                 className="w-full px-3 py-1.5 text-left hover:bg-white/10 flex items-center gap-2 cursor-pointer"
               >
-                <Edit3 className="w-3.5 h-3.5 text-indigo-300" />
+                <Edit3 className="w-3.5 h-3.5 text-[#F27B63]" />
                 <span>상세 보기 / 수정</span>
               </button>
               <button
@@ -710,9 +710,9 @@ export default function DesktopWallpaperCalendar({
                 <button
                   type="button"
                   onClick={() => handlePasteTodo(contextMenu.date)}
-                  className="w-full px-3 py-1.5 text-left hover:bg-indigo-500/25 text-indigo-200 flex items-center gap-2 cursor-pointer font-semibold"
+                  className="w-full px-3 py-1.5 text-left hover:bg-[#D94E34]/25 text-[#F8A595] flex items-center gap-2 cursor-pointer font-semibold"
                 >
-                  <ClipboardPaste className="w-3.5 h-3.5 text-indigo-300 flex-shrink-0" />
+                  <ClipboardPaste className="w-3.5 h-3.5 text-[#F27B63] flex-shrink-0" />
                   <span className="truncate">붙여넣기 ({copiedTodo.title})</span>
                 </button>
               )}
@@ -745,7 +745,7 @@ export default function DesktopWallpaperCalendar({
                 }}
                 className="w-full px-3 py-1.5 text-left hover:bg-white/10 flex items-center gap-2 cursor-pointer"
               >
-                <CalendarRange className="w-3.5 h-3.5 text-indigo-300" />
+                <CalendarRange className="w-3.5 h-3.5 text-[#F27B63]" />
                 <span>기간/반복 일정 추가</span>
               </button>
             </>

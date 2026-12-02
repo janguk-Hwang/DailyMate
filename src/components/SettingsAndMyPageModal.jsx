@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+﻿import { useState, useEffect, useRef } from 'react'
 import {
   X,
   User,
@@ -442,11 +442,11 @@ export default function SettingsAndMyPageModal({
               title="내 정보 & 통계"
               className={`flex items-center justify-center gap-1 sm:gap-1.5 px-1 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                 activeTab === 'profile'
-                  ? 'bg-white dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-300 font-bold shadow-xs border border-slate-200/60 dark:border-indigo-800/60'
+                  ? 'bg-white dark:bg-[#262523] text-[#D94E34] dark:text-[#F27B63] font-bold shadow-xs border border-slate-200/60 dark:border-[#3A3834]'
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-white/60 dark:hover:bg-slate-800/60'
               }`}
             >
-              <User className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0 text-indigo-500" />
+              <User className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0 text-[#D94E34]" />
               <span className="truncate">내 정보<span className="hidden sm:inline"> & 통계</span></span>
             </button>
             <button
@@ -455,11 +455,11 @@ export default function SettingsAndMyPageModal({
               title="환경설정"
               className={`flex items-center justify-center gap-1 sm:gap-1.5 px-1 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                 activeTab === 'settings'
-                  ? 'bg-white dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-300 font-bold shadow-xs border border-slate-200/60 dark:border-indigo-800/60'
+                  ? 'bg-white dark:bg-[#262523] text-[#D94E34] dark:text-[#F27B63] font-bold shadow-xs border border-slate-200/60 dark:border-[#3A3834]'
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-white/60 dark:hover:bg-slate-800/60'
               }`}
             >
-              <SettingsIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0 text-indigo-500" />
+              <SettingsIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0 text-[#D94E34]" />
               <span className="truncate">환경설정</span>
             </button>
             <button
@@ -468,11 +468,11 @@ export default function SettingsAndMyPageModal({
               title="계정 및 보안"
               className={`flex items-center justify-center gap-1 sm:gap-1.5 px-1 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                 activeTab === 'security'
-                  ? 'bg-white dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-300 font-bold shadow-xs border border-slate-200/60 dark:border-indigo-800/60'
+                  ? 'bg-white dark:bg-[#262523] text-[#D94E34] dark:text-[#F27B63] font-bold shadow-xs border border-slate-200/60 dark:border-[#3A3834]'
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-white/60 dark:hover:bg-slate-800/60'
               }`}
             >
-              <Shield className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0 text-indigo-500" />
+              <Shield className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0 text-[#D94E34]" />
               <span className="truncate">계정<span className="hidden sm:inline"> & 보안</span></span>
             </button>
             <button
@@ -481,11 +481,11 @@ export default function SettingsAndMyPageModal({
               title="서비스 안내 및 제보"
               className={`flex items-center justify-center gap-1 sm:gap-1.5 px-1 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                 activeTab === 'about'
-                  ? 'bg-white dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-300 font-bold shadow-xs border border-slate-200/60 dark:border-indigo-800/60'
+                  ? 'bg-white dark:bg-[#262523] text-[#D94E34] dark:text-[#F27B63] font-bold shadow-xs border border-slate-200/60 dark:border-[#3A3834]'
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-white/60 dark:hover:bg-slate-800/60'
               }`}
             >
-              <MessageSquarePlus className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0 text-indigo-500" />
+              <MessageSquarePlus className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0 text-[#D94E34]" />
               <span className="truncate">안내<span className="hidden sm:inline"> & 제보</span></span>
             </button>
           </div>
@@ -498,7 +498,7 @@ export default function SettingsAndMyPageModal({
             <>
               {!user ? (
                 <div className="text-center py-10 px-4">
-                  <div className="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                  <div className="w-14 h-14 bg-[#FDF1EE] text-[#D94E34] rounded-2xl flex items-center justify-center mx-auto mb-3">
                     <User className="w-7 h-7" />
                   </div>
                   <h3 className="font-bold text-base text-slate-800">로그인이 필요한 메뉴입니다</h3>
@@ -511,7 +511,7 @@ export default function SettingsAndMyPageModal({
                       onClose()
                       onOpenAuth('login')
                     }}
-                    className="mt-4 px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700 transition shadow-sm cursor-pointer"
+                    className="mt-4 px-5 py-2.5 bg-[#D94E34] text-white rounded-xl text-xs font-bold hover:bg-indigo-700 transition shadow-sm cursor-pointer"
                   >
                     로그인하고 시작하기
                   </button>
@@ -522,7 +522,7 @@ export default function SettingsAndMyPageModal({
                   <form onSubmit={handleSaveProfile} className="bg-slate-50/80 dark:bg-slate-800/60 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-700/80">
                     <div className="flex items-center justify-between mb-4">
                       <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
-                        <Sparkles className="w-4 h-4 text-indigo-600" />
+                        <User className="w-4 h-4 text-[#D94E34]" />
                         <span>프로필 정보</span>
                       </h3>
                       <div>{getProviderBadge(user.provider)}</div>
@@ -543,7 +543,7 @@ export default function SettingsAndMyPageModal({
                               title={`${av} 아바타로 즉시 변경`}
                               className={`w-9 h-9 sm:w-10 sm:h-10 text-lg rounded-xl flex items-center justify-center transition-all cursor-pointer ${
                                 selectedAvatar === av
-                                  ? 'bg-indigo-100 dark:bg-indigo-950/80 ring-2 ring-indigo-500 scale-105 shadow-xs'
+                                  ? 'bg-[#FDF1EE] dark:bg-[#262523] ring-2 ring-indigo-500 scale-105 shadow-xs'
                                   : 'bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700'
                               }`}
                             >
@@ -563,12 +563,12 @@ export default function SettingsAndMyPageModal({
                             onChange={(e) => setName(e.target.value)}
                             maxLength={30}
                             placeholder="사용할 닉네임을 입력하세요"
-                            className="flex-1 px-3.5 py-2 text-xs sm:text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium text-slate-800 dark:text-slate-100"
+                            className="flex-1 px-3.5 py-2 text-xs sm:text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D94E34]/30 font-medium text-slate-800 dark:text-slate-100"
                           />
                           <button
                             type="submit"
                             disabled={profileSaving || !name.trim()}
-                            className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700 disabled:opacity-50 transition flex items-center gap-1.5 cursor-pointer flex-shrink-0"
+                            className="px-4 py-2 bg-[#D94E34] text-white rounded-xl text-xs font-bold hover:bg-indigo-700 disabled:opacity-50 transition flex items-center gap-1.5 cursor-pointer flex-shrink-0"
                           >
                             <Save className="w-3.5 h-3.5" />
                             <span>{profileSaving ? '저장 중...' : '저장'}</span>
@@ -644,7 +644,7 @@ export default function SettingsAndMyPageModal({
                       </div>
 
                       {/* Rate */}
-                      <div className="bg-indigo-50/70 p-3 rounded-2xl border border-indigo-200/60 text-center">
+                      <div className="bg-[#FDF1EE]/70 p-3 rounded-2xl border border-[#F5C6BE]/60 text-center">
                         <span className="text-[11px] text-indigo-700 font-medium block">누적 달성률</span>
                         <span className="text-lg sm:text-xl font-extrabold text-indigo-800 mt-0.5 block">
                           {stats?.completionRate ?? 0}%
@@ -669,19 +669,19 @@ export default function SettingsAndMyPageModal({
 
                     {/* Monthly Summary Box */}
                     {stats?.currentMonth && (
-                      <div className="bg-gradient-to-r from-indigo-50 to-indigo-100/60 dark:from-indigo-950/50 dark:to-indigo-900/40 rounded-2xl p-3.5 border border-indigo-200/70 dark:border-indigo-900/50 flex items-center justify-between text-xs">
+                      <div className="bg-gradient-to-r from-indigo-50 to-indigo-100/60 dark:from-indigo-950/50 dark:to-indigo-900/40 rounded-2xl p-3.5 border border-[#F5C6BE]/70 dark:border-indigo-900/50 flex items-center justify-between text-xs">
                         <div className="flex items-center gap-2">
-                          <Calendar className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                          <Calendar className="w-4 h-4 text-[#D94E34] dark:text-[#E65C40]" />
                           <div>
-                            <span className="font-bold text-indigo-950 dark:text-indigo-200">
+                            <span className="font-bold text-indigo-950 dark:text-[#F8A595]">
                               {stats.currentMonth.yearMonth} 이번 달 완수율
                             </span>
-                            <span className="text-indigo-600 dark:text-indigo-400 ml-2 font-extrabold">
+                            <span className="text-[#D94E34] dark:text-[#E65C40] ml-2 font-extrabold">
                               {stats.currentMonth.rate}%
                             </span>
                           </div>
                         </div>
-                        <span className="text-indigo-700 dark:text-indigo-300 text-[11px] font-medium">
+                        <span className="text-indigo-700 dark:text-[#F27B63] text-[11px] font-medium">
                           {stats.currentMonth.completed} / {stats.currentMonth.total}개 완료
                         </span>
                       </div>
@@ -691,7 +691,7 @@ export default function SettingsAndMyPageModal({
                   {/* Data Export & Backup & Cleanup */}
                   <div className="pt-2 border-t border-slate-100">
                     <h3 className="text-sm font-bold text-slate-800 mb-3 flex items-center gap-1.5">
-                      <Download className="w-4 h-4 text-indigo-600" />
+                      <Download className="w-4 h-4 text-[#D94E34]" />
                       <span>데이터 백업 & 관리</span>
                     </h3>
 
@@ -701,10 +701,10 @@ export default function SettingsAndMyPageModal({
                         type="button"
                         onClick={handleExportJSON}
                         disabled={exportLoading}
-                        className="flex items-center justify-between p-3 rounded-2xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition text-left cursor-pointer group"
+                        className="flex items-center justify-between p-3 rounded-2xl border border-slate-200 hover:border-indigo-300 hover:bg-[#FDF1EE]/40 transition text-left cursor-pointer group"
                       >
                         <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center group-hover:scale-105 transition">
+                          <div className="w-8 h-8 rounded-xl bg-[#FDF1EE] text-[#D94E34] flex items-center justify-center group-hover:scale-105 transition">
                             <FileCode className="w-4 h-4" />
                           </div>
                           <div>
@@ -712,7 +712,7 @@ export default function SettingsAndMyPageModal({
                             <div className="text-[10px] text-slate-400">모든 일정 데이터 백업 다운로드</div>
                           </div>
                         </div>
-                        <Download className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 transition" />
+                        <Download className="w-4 h-4 text-slate-400 group-hover:text-[#D94E34] transition" />
                       </button>
 
                       {/* Excel/CSV Export */}
@@ -755,7 +755,7 @@ export default function SettingsAndMyPageModal({
                         {cleanupLoading ? '정리 중...' : '일괄 정리'}
                       </button>
                     </div>
-                    {cleanupMsg && <p className="text-xs text-indigo-600 mt-1.5 font-medium">{cleanupMsg}</p>}
+                    {cleanupMsg && <p className="text-xs text-[#D94E34] mt-1.5 font-medium">{cleanupMsg}</p>}
                   </div>
                 </>
               )}
@@ -778,7 +778,7 @@ export default function SettingsAndMyPageModal({
                     onClick={() => onUpdateSettings({ ...settings, darkMode: 'light' })}
                     className={`p-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition ${
                       settings.darkMode === 'light'
-                        ? 'border-indigo-500 bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-2xs ring-2 ring-indigo-400/30'
+                        ? 'border-[#D94E34] bg-white dark:bg-slate-800 text-[#D94E34] dark:text-[#E65C40] shadow-2xs ring-2 ring-indigo-400/30'
                         : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -790,11 +790,11 @@ export default function SettingsAndMyPageModal({
                     onClick={() => onUpdateSettings({ ...settings, darkMode: 'dark' })}
                     className={`p-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition ${
                       settings.darkMode === 'dark'
-                        ? 'border-indigo-500 bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-2xs ring-2 ring-indigo-400/30'
+                        ? 'border-[#D94E34] bg-white dark:bg-slate-800 text-[#D94E34] dark:text-[#E65C40] shadow-2xs ring-2 ring-indigo-400/30'
                         : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
-                    <Moon className="w-3.5 h-3.5 text-indigo-400" />
+                    <Moon className="w-3.5 h-3.5 text-[#E65C40]" />
                     <span>다크</span>
                   </button>
                   <button
@@ -802,7 +802,7 @@ export default function SettingsAndMyPageModal({
                     onClick={() => onUpdateSettings({ ...settings, darkMode: 'system' })}
                     className={`p-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition ${
                       (settings.darkMode || 'system') === 'system'
-                        ? 'border-indigo-500 bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-2xs ring-2 ring-indigo-400/30'
+                        ? 'border-[#D94E34] bg-white dark:bg-slate-800 text-[#D94E34] dark:text-[#E65C40] shadow-2xs ring-2 ring-indigo-400/30'
                         : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -822,24 +822,24 @@ export default function SettingsAndMyPageModal({
                     onClick={() => onUpdateSettings({ ...settings, startOfWeek: 'sunday' })}
                     className={`p-3 rounded-xl border text-xs font-bold flex items-center justify-between cursor-pointer transition ${
                       settings.startOfWeek === 'sunday'
-                        ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 shadow-2xs'
+                        ? 'border-[#D94E34] bg-[#FDF1EE]/70 dark:bg-indigo-950/50 text-indigo-700 dark:text-[#F27B63] shadow-2xs'
                         : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
                     <span>일요일 시작 (일~토)</span>
-                    {settings.startOfWeek === 'sunday' && <Check className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />}
+                    {settings.startOfWeek === 'sunday' && <Check className="w-4 h-4 text-[#D94E34] dark:text-[#E65C40]" />}
                   </button>
                   <button
                     type="button"
                     onClick={() => onUpdateSettings({ ...settings, startOfWeek: 'monday' })}
                     className={`p-3 rounded-xl border text-xs font-bold flex items-center justify-between cursor-pointer transition ${
                       settings.startOfWeek === 'monday'
-                        ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 shadow-2xs'
+                        ? 'border-[#D94E34] bg-[#FDF1EE]/70 dark:bg-indigo-950/50 text-indigo-700 dark:text-[#F27B63] shadow-2xs'
                         : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
                     <span>월요일 시작 (월~일)</span>
-                    {settings.startOfWeek === 'monday' && <Check className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />}
+                    {settings.startOfWeek === 'monday' && <Check className="w-4 h-4 text-[#D94E34] dark:text-[#E65C40]" />}
                   </button>
                 </div>
               </div>
@@ -896,7 +896,7 @@ export default function SettingsAndMyPageModal({
                   <label
                     className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition ${
                       settings.completedDisplay === 'show'
-                        ? 'border-indigo-500 bg-indigo-50/60 dark:bg-indigo-950/50 text-indigo-900 dark:text-indigo-200 font-bold'
+                        ? 'border-[#D94E34] bg-[#FDF1EE]/70 dark:bg-indigo-950/50 text-indigo-900 dark:text-[#F8A595] font-bold'
                         : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -916,7 +916,7 @@ export default function SettingsAndMyPageModal({
                   <label
                     className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition ${
                       settings.completedDisplay === 'bottom'
-                        ? 'border-indigo-500 bg-indigo-50/60 dark:bg-indigo-950/50 text-indigo-900 dark:text-indigo-200 font-bold'
+                        ? 'border-[#D94E34] bg-[#FDF1EE]/70 dark:bg-indigo-950/50 text-indigo-900 dark:text-[#F8A595] font-bold'
                         : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -936,7 +936,7 @@ export default function SettingsAndMyPageModal({
                   <label
                     className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition ${
                       settings.completedDisplay === 'hide'
-                        ? 'border-indigo-500 bg-indigo-50/60 dark:bg-indigo-950/50 text-indigo-900 dark:text-indigo-200 font-bold'
+                        ? 'border-[#D94E34] bg-[#FDF1EE]/70 dark:bg-indigo-950/50 text-indigo-900 dark:text-[#F8A595] font-bold'
                         : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -957,9 +957,9 @@ export default function SettingsAndMyPageModal({
 
               {/* 5. Desktop Widget & Auto-Launch Settings (Electron only) */}
               {window.electronAPI && (
-                <div className="p-4 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-900/60">
-                  <label className="text-xs font-bold text-indigo-900 dark:text-indigo-200 mb-1 block flex items-center gap-1.5">
-                    <Monitor className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                <div className="p-4 rounded-2xl bg-[#FDF1EE]/70 dark:bg-[#262523] border border-[#F5C6BE]/80 dark:border-[#3A3834]">
+                  <label className="text-xs font-bold text-indigo-900 dark:text-[#F8A595] mb-1 block flex items-center gap-1.5">
+                    <Monitor className="w-4 h-4 text-[#D94E34] dark:text-[#E65C40]" />
                     <span>바탕화면 위젯 & 자동 실행</span>
                   </label>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-3">
@@ -973,7 +973,7 @@ export default function SettingsAndMyPageModal({
                         const state = await window.electronAPI.getAppState()
                         window.electronAPI.setAutoStart(!state.autoStart)
                       }}
-                      className="w-full flex items-center justify-between p-3 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/50 transition cursor-pointer"
+                      className="w-full flex items-center justify-between p-3 rounded-xl border border-[#F5C6BE] dark:border-indigo-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-[#FDF1EE]/50 dark:hover:bg-indigo-950/50 transition cursor-pointer"
                     >
                       <div className="text-left">
                         <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
@@ -983,7 +983,7 @@ export default function SettingsAndMyPageModal({
                           PC 부팅 시 백그라운드 트레이로 자동 실행됩니다
                         </div>
                       </div>
-                      <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300">
+                      <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#FDF1EE] dark:bg-indigo-900/70 text-indigo-700 dark:text-[#F27B63]">
                         설정 토글
                       </span>
                     </button>
@@ -998,7 +998,7 @@ export default function SettingsAndMyPageModal({
             <div className="space-y-6">
               {!user ? (
                 <div className="text-center py-10 px-4">
-                  <div className="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                  <div className="w-14 h-14 bg-[#FDF1EE] text-[#D94E34] rounded-2xl flex items-center justify-center mx-auto mb-3">
                     <Shield className="w-7 h-7" />
                   </div>
                   <h3 className="font-bold text-base text-slate-800">로그인이 필요한 메뉴입니다</h3>
@@ -1011,7 +1011,7 @@ export default function SettingsAndMyPageModal({
                       onClose()
                       onOpenAuth('login')
                     }}
-                    className="mt-4 px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700 transition shadow-sm cursor-pointer"
+                    className="mt-4 px-5 py-2.5 bg-[#D94E34] text-white rounded-xl text-xs font-bold hover:bg-indigo-700 transition shadow-sm cursor-pointer"
                   >
                     로그인하기
                   </button>
@@ -1026,7 +1026,7 @@ export default function SettingsAndMyPageModal({
                       <input type="password" style={{ display: 'none' }} aria-hidden="true" tabIndex={-1} autoComplete="new-password" />
 
                       <h3 className="text-sm font-bold text-slate-800 flex items-center gap-1.5 mb-1">
-                        <KeyRound className="w-4 h-4 text-indigo-600" />
+                        <KeyRound className="w-4 h-4 text-[#D94E34]" />
                         <span>비밀번호 변경</span>
                       </h3>
 
@@ -1040,7 +1040,7 @@ export default function SettingsAndMyPageModal({
                             placeholder="현재 비밀번호를 입력하세요"
                             autoComplete="new-password"
                             required
-                            className="w-full px-3.5 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            className="w-full px-3.5 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D94E34]/30"
                           />
                           <button
                             type="button"
@@ -1063,7 +1063,7 @@ export default function SettingsAndMyPageModal({
                             minLength={6}
                             autoComplete="new-password"
                             required
-                            className="w-full px-3.5 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            className="w-full px-3.5 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D94E34]/30"
                           />
                           <button
                             type="button"
@@ -1084,7 +1084,7 @@ export default function SettingsAndMyPageModal({
                           placeholder="새 비밀번호를 한 번 더 입력하세요"
                           autoComplete="new-password"
                           required
-                          className="w-full px-3.5 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                          className="w-full px-3.5 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D94E34]/30"
                         />
                       </div>
 
@@ -1103,7 +1103,7 @@ export default function SettingsAndMyPageModal({
                       <button
                         type="submit"
                         disabled={passwordSaving || !currentPassword || !newPassword}
-                        className="w-full py-2.5 bg-indigo-600 text-white font-bold text-xs rounded-xl hover:bg-indigo-700 transition disabled:opacity-50 cursor-pointer"
+                        className="w-full py-2.5 bg-[#D94E34] text-white font-bold text-xs rounded-xl hover:bg-indigo-700 transition disabled:opacity-50 cursor-pointer"
                       >
                         {passwordSaving ? '변경 처리 중...' : '비밀번호 변경하기'}
                       </button>
@@ -1180,13 +1180,13 @@ export default function SettingsAndMyPageModal({
           {activeTab === 'about' && (
             <div className="space-y-4">
               {/* App Banner */}
-              <div className="text-center py-5 bg-gradient-to-b from-indigo-50/60 to-white dark:from-indigo-950/40 dark:to-slate-900 rounded-2xl border border-indigo-100 dark:border-indigo-900/60">
-                <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mx-auto mb-2.5 shadow-md shadow-indigo-200 dark:shadow-none">
+              <div className="text-center py-5 bg-gradient-to-b bg-[#FAF9F6] dark:bg-[#141312] rounded-2xl border border-[#F5C6BE] dark:border-[#3A3834]">
+                <div className="w-12 h-12 rounded-2xl bg-[#D94E34] text-white flex items-center justify-center mx-auto mb-2.5 shadow-md shadow-none dark:shadow-none">
                   <Calendar className="w-6 h-6" />
                 </div>
                 <h3 className="font-extrabold text-base text-slate-900 dark:text-slate-100">DailyMate</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">나만의 스마트한 개인 일정 & 플래너</p>
-                <span className="inline-block mt-2 px-2.5 py-0.5 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-100/80 dark:bg-indigo-950/80 rounded-full">
+                <span className="inline-block mt-2 px-2.5 py-0.5 text-[11px] font-bold text-[#D94E34] dark:text-[#E65C40] bg-[#FDF1EE] dark:bg-[#262523] rounded-full">
                   버전 v1.2.0
                 </span>
               </div>
@@ -1195,7 +1195,7 @@ export default function SettingsAndMyPageModal({
               <div className="bg-slate-50/90 dark:bg-slate-800/60 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-700">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-1.5 font-bold text-sm text-slate-900 dark:text-slate-100">
-                    <MessageSquarePlus className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                    <MessageSquarePlus className="w-4 h-4 text-[#D94E34] dark:text-[#E65C40]" />
                     <span>개선 사항 및 이슈 제보</span>
                   </div>
                   <span className="text-[11px] text-slate-400 dark:text-slate-500">앱 내 직접 접수</span>
@@ -1230,7 +1230,7 @@ export default function SettingsAndMyPageModal({
                         onClick={() => setFeedbackCategory('feature')}
                         className={`py-2 px-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition-all cursor-pointer ${
                           feedbackCategory === 'feature'
-                            ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-400 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 ring-2 ring-indigo-400/20'
+                            ? 'bg-[#FDF1EE] dark:bg-[#262523] border-[#E65C40] dark:border-indigo-700 text-indigo-700 dark:text-[#F27B63] ring-2 ring-indigo-400/20'
                             : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700'
                         }`}
                       >
@@ -1281,7 +1281,7 @@ export default function SettingsAndMyPageModal({
                           ? '예: 모바일 화면에서 특정 버튼 터치 오류'
                           : '문의 제목을 입력하세요'
                       }
-                      className="w-full px-3.5 py-2 text-xs sm:text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium text-slate-800 dark:text-slate-100"
+                      className="w-full px-3.5 py-2 text-xs sm:text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D94E34]/30 font-medium text-slate-800 dark:text-slate-100"
                       required
                     />
                   </div>
@@ -1296,7 +1296,7 @@ export default function SettingsAndMyPageModal({
                       onChange={(e) => setFeedbackContent(e.target.value)}
                       rows={4}
                       placeholder="자세한 제안 배경, 원하시는 동작, 또는 버그가 발생한 상황과 재현 경로를 편하게 적어주세요."
-                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium text-slate-800 dark:text-slate-100 resize-none leading-relaxed"
+                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D94E34]/30 font-medium text-slate-800 dark:text-slate-100 resize-none leading-relaxed"
                       required
                     />
                   </div>
@@ -1315,7 +1315,7 @@ export default function SettingsAndMyPageModal({
                           ? `답변 수신용 이메일 (미입력 시 로그인 닉네임 [${user.name || user.username}]으로 기록)`
                           : '답변을 원하시면 이메일 주소를 남겨주세요'
                       }
-                      className="w-full px-3.5 py-2 text-xs sm:text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium text-slate-800 dark:text-slate-100"
+                      className="w-full px-3.5 py-2 text-xs sm:text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D94E34]/30 font-medium text-slate-800 dark:text-slate-100"
                     />
                   </div>
 
@@ -1324,7 +1324,7 @@ export default function SettingsAndMyPageModal({
                     <button
                       type="submit"
                       disabled={feedbackSending || !feedbackTitle.trim() || !feedbackContent.trim()}
-                      className="w-full sm:w-auto px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
+                      className="w-full sm:w-auto px-5 py-2.5 bg-[#D94E34] hover:bg-[#C23E25] disabled:opacity-50 text-white rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
                     >
                       {feedbackSending ? (
                         <>

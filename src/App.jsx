@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { AlertCircle, CheckCheck, Lock, Sparkles, LogIn, Check, Trash2, Square, CheckSquare } from 'lucide-react'
+import { AlertCircle, CheckCheck, Lock, LogIn, Check, Trash2, Square, CheckSquare } from 'lucide-react'
 import Navbar from './components/Navbar'
 import Header from './components/Header'
 import CalendarView from './components/CalendarView'
@@ -1126,10 +1126,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleToggleSelectAll}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                     isAllSelected
-                      ? 'bg-indigo-600 text-white hover:bg-indigo-700'
-                      : 'bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700'
+                      ? 'bg-[#181715] dark:bg-[#F3F1EC] text-white dark:text-[#181715]'
+                      : 'bg-white/80 dark:bg-[#1A1918] text-[#181715] dark:text-[#F3F1EC] border border-[#E6E4DD] dark:border-[#2A2926]'
                   }`}
                 >
                   {isAllSelected ? <CheckSquare className="w-3.5 h-3.5" /> : <Square className="w-3.5 h-3.5" />}
@@ -1141,7 +1141,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => handleBatchToggleCompleted(true)}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold bg-[#1F7A54] text-white hover:bg-[#196344] cursor-pointer"
                     >
                       <Check className="w-3 h-3" />
                       <span>완료</span>
@@ -1149,7 +1149,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={handleBatchDelete}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold bg-[#C93B3B] text-white hover:bg-[#AD2E2E] cursor-pointer"
                     >
                       <Trash2 className="w-3 h-3" />
                       <span>삭제</span>
@@ -1162,25 +1162,25 @@ export default function App() {
             {/* Schedules List */}
             <main className="space-y-2">
               {!user ? (
-                <div className="bg-white/50 dark:bg-slate-800/50 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl p-4 text-center">
-                  <div className="mx-auto w-8 h-8 rounded-full bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center text-indigo-500 mb-2">
+                <div className="bg-white/50 dark:bg-[#1A1918]/50 border border-dashed border-[#D8D5CD] dark:border-[#2E2D2A] rounded-xl p-4 text-center">
+                  <div className="mx-auto w-8 h-8 rounded-lg bg-[#F2F0EB] dark:bg-[#242320] flex items-center justify-center text-[#6B6860] dark:text-[#9C988E] mb-2">
                     <Lock className="w-4 h-4" />
                   </div>
-                  <p className="text-slate-700 dark:text-slate-200 font-bold text-xs mb-1">
+                  <p className="text-[#181715] dark:text-[#F3F1EC] font-semibold text-xs mb-1">
                     로그인 후 일정을 관리해보세요
                   </p>
                   <button
                     type="button"
                     onClick={() => handleOpenAuth('login')}
-                    className="mt-2 inline-flex items-center gap-1 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+                    className="mt-2 inline-flex items-center gap-1 px-3 py-1.5 bg-[#D94E34] hover:bg-[#C23E25] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
                   >
                     <LogIn className="w-3 h-3" />
                     <span>로그인</span>
                   </button>
                 </div>
               ) : sortedTodos.length === 0 ? (
-                <div className="bg-white/50 dark:bg-slate-800/50 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl p-6 text-center">
-                  <p className="text-slate-500 dark:text-slate-400 text-xs font-medium">
+                <div className="bg-white/50 dark:bg-[#1A1918]/50 border border-dashed border-[#D8D5CD] dark:border-[#2E2D2A] rounded-xl p-6 text-center">
+                  <p className="text-[#6B6860] dark:text-[#9C988E] text-xs font-medium">
                     {search ? `'${search}' 검색 결과 없음` : `${selectedDate} 일정 없음`}
                   </p>
                 </div>
@@ -1260,11 +1260,11 @@ export default function App() {
 
   // 2. 일반 웹 브라우저 & Electron 일반 창 모드
   return (
-    <div className="min-h-screen bg-[#F7F7F5] dark:bg-[#0C0E12] py-4 sm:py-9 px-3.5 sm:px-6 transition-colors duration-300">
-      <div className="max-w-2xl mx-auto">
+    <div className="min-h-screen bg-[#F5F4F0] dark:bg-[#111110] py-3 sm:py-6 px-4 sm:px-6 transition-colors duration-300">
+      <div className="max-w-5xl mx-auto">
         {/* Electron일 경우 상단 위젯 바 표시 */}
         {isElectron && (
-          <div className="mb-3 rounded-2xl overflow-hidden shadow-md">
+          <div className="mb-3 rounded-xl overflow-hidden border border-[#E6E4DD] dark:border-[#2A2926]">
             <DesktopWidgetBar
               isWidget={isWidget}
               widgetView={widgetView}
@@ -1283,7 +1283,7 @@ export default function App() {
           </div>
         )}
 
-        {/* Top Navbar with Brand Logo Button & Settings */}
+        {/* Top Navbar */}
         <Navbar
           user={user}
           onOpenAuth={handleOpenAuth}
@@ -1298,12 +1298,15 @@ export default function App() {
 
         {/* OAuth Error Alert */}
         {oauthError && (
-          <div className="bg-rose-50 dark:bg-rose-950/50 border border-rose-300 dark:border-rose-900/60 text-rose-800 dark:text-rose-300 text-xs px-3.5 py-2.5 rounded-2xl mb-3.5 flex items-center justify-between shadow-sm">
-            <span className="font-medium">⚠️ {oauthError}</span>
+          <div className="bg-[#FDF1EE] dark:bg-[#2F1D1B] border border-[#F5C6BE] dark:border-[#5C2B27] text-[#B93820] dark:text-[#F27B63] text-xs px-3.5 py-2.5 rounded-xl mb-4 flex items-center justify-between">
+            <span className="font-medium flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              <span>{oauthError}</span>
+            </span>
             <button
               type="button"
               onClick={() => setOauthError(null)}
-              className="text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-200 font-bold ml-3 cursor-pointer"
+              className="font-semibold ml-3 cursor-pointer hover:underline"
             >
               닫기
             </button>
@@ -1312,269 +1315,260 @@ export default function App() {
 
         {/* Database Connection Error */}
         {dbError && (
-          <div className="bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-900/60 text-amber-900 dark:text-amber-300 text-xs px-3.5 py-2.5 rounded-2xl mb-3.5 flex items-center justify-between shadow-sm">
-            <span className="font-medium">⚠️ {dbError}</span>
+          <div className="bg-[#FAF3E8] dark:bg-[#2B2418] border border-[#EBD5B0] dark:border-[#4D3D22] text-[#9A6314] dark:text-[#E09B36] text-xs px-3.5 py-2.5 rounded-xl mb-4 flex items-center justify-between">
+            <span className="font-medium flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              <span>{dbError}</span>
+            </span>
             <button
               type="button"
               onClick={() => loadSchedules(currentYearMonth)}
-              className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-200 underline font-bold ml-3 flex-shrink-0 cursor-pointer"
+              className="text-[#B93820] dark:text-[#F27B63] underline font-semibold ml-3 flex-shrink-0 cursor-pointer"
             >
               다시 시도
             </button>
           </div>
         )}
 
-        {/* Header with Selected Date Progress (일정 진행 현황) */}
-        <Header
-          selectedDate={selectedDate}
-          totalCount={totalCount}
-          completedCount={completedCount}
-          progressPercent={progressPercent}
-        />
+        {/* Two-Column Workspace on Desktop */}
+        <div className="grid grid-cols-1 lg:grid-cols-[350px_1fr] lg:items-start gap-6">
+          {/* Left Column: Selected Date Progress + Calendar + Daily Routines */}
+          <aside className="lg:sticky lg:top-6 space-y-4">
+            <Header
+              selectedDate={selectedDate}
+              totalCount={totalCount}
+              completedCount={completedCount}
+              progressPercent={progressPercent}
+            />
 
-        {/* Not Logged In Callout */}
-        {!user && !authLoading && (
-          <div className="bg-white dark:bg-[#14171F] border border-neutral-200/85 dark:border-white/[0.08] rounded-2xl p-4 sm:p-5 mb-3.5 sm:mb-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4">
-            <div className="flex items-start sm:items-center gap-3 text-left">
-              <div className="w-9 h-9 rounded-xl bg-neutral-100 dark:bg-white/[0.06] flex items-center justify-center flex-shrink-0 text-neutral-700 dark:text-neutral-200">
-                <Lock className="w-4 h-4" />
+            <CalendarView
+              selectedDate={selectedDate}
+              onSelectDate={setSelectedDate}
+              currentYearMonth={currentYearMonth}
+              onChangeYearMonth={setCurrentYearMonth}
+              monthlyScheduleCounts={monthlyCounts}
+              startOfWeek={settings.startOfWeek}
+            />
+
+            <DailyRoutinesPanel
+              routines={dailyRoutines}
+              targetDate={selectedDate}
+              todayStr={getToday()}
+              onAddRoutine={handleAddRoutine}
+              onToggleRoutine={handleToggleRoutine}
+              onDeleteRoutine={handleDeleteRoutine}
+              onResetDate={handleResetRoutinesToday}
+              variant="slim"
+            />
+          </aside>
+
+          {/* Right Column: Quick Add + Filters + Todo List */}
+          <div className="min-w-0">
+            {/* Not Logged In Callout */}
+            {!user && !authLoading && (
+              <div className="bg-white dark:bg-[#1A1918] border border-[#E6E4DD] dark:border-[#2A2926] rounded-xl p-4 mb-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <div className="flex items-start sm:items-center gap-3 text-left">
+                  <div className="w-9 h-9 rounded-lg bg-[#FDF1EE] dark:bg-[#D94E34]/15 flex items-center justify-center flex-shrink-0 text-[#D94E34] dark:text-[#E65C40]">
+                    <Lock className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-sm text-[#181715] dark:text-[#F3F1EC] tracking-tight">
+                      개인 캘린더 동기화
+                    </h3>
+                    <p className="text-xs text-[#6B6860] dark:text-[#9C988E] mt-0.5">
+                      로그인하면 모든 기기에서 일정을 안전하게 동기화할 수 있습니다.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleOpenAuth('login')}
+                  className="w-full sm:w-auto px-4 py-2 bg-[#181715] hover:bg-[#2E2C28] dark:bg-[#F3F1EC] dark:hover:bg-[#E2DFD7] text-white dark:text-[#181715] font-semibold text-xs rounded-lg transition-colors flex items-center justify-center gap-1.5 flex-shrink-0 cursor-pointer"
+                >
+                  <LogIn className="w-3.5 h-3.5" />
+                  <span>로그인</span>
+                </button>
               </div>
-              <div>
-                <h3 className="font-bold text-sm text-neutral-900 dark:text-white tracking-tight">
-                  나만의 비공개 캘린더
-                </h3>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5 leading-relaxed">
-                  로그인하시면 개인 일정을 안전하게 동기화하고 관리할 수 있습니다.
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => handleOpenAuth('login')}
-              className="w-full sm:w-auto px-4 py-2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 hover:bg-neutral-800 dark:hover:bg-neutral-200 font-semibold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5 flex-shrink-0 cursor-pointer"
-            >
-              <LogIn className="w-3.5 h-3.5" />
-              <span>로그인하고 시작하기</span>
-            </button>
-          </div>
-        )}
+            )}
 
-        {/* Daily Routines (매일 할 일) in Web Mode */}
-        <div className="mb-3.5 sm:mb-5">
-          <DailyRoutinesPanel
-            routines={dailyRoutines}
-            targetDate={selectedDate}
-            todayStr={getToday()}
-            onAddRoutine={handleAddRoutine}
-            onToggleRoutine={handleToggleRoutine}
-            onDeleteRoutine={handleDeleteRoutine}
-            onResetDate={handleResetRoutinesToday}
-            variant="slim"
-          />
-        </div>
+            {/* Schedule Input */}
+            <TodoInput
+              onAdd={handleAddTodo}
+              onOpenMulti={() => (user ? setMultiModalOpen(true) : handleOpenAuth('login'))}
+              selectedDate={selectedDate}
+              defaultPriority={settings.defaultPriority}
+            />
 
-        {/* Schedule Input (일정 등록) */}
-        <TodoInput
-          onAdd={handleAddTodo}
-          onOpenMulti={() => (user ? setMultiModalOpen(true) : handleOpenAuth('login'))}
-          selectedDate={selectedDate}
-          defaultPriority={settings.defaultPriority}
-        />
+            {/* Filters & Sorting */}
+            <TodoFilter
+              filter={filter}
+              onFilterChange={setFilter}
+              search={search}
+              onSearchChange={setSearch}
+              sortBy={sortBy}
+              onSortChange={setSortBy}
+              counts={{ total: totalCount, active: activeCount, completed: completedCount }}
+            />
 
-        {/* Calendar View (캘린더) */}
-        <CalendarView
-          selectedDate={selectedDate}
-          onSelectDate={setSelectedDate}
-          currentYearMonth={currentYearMonth}
-          onChangeYearMonth={setCurrentYearMonth}
-          monthlyScheduleCounts={monthlyCounts}
-          startOfWeek={settings.startOfWeek}
-        />
+            {/* Selected Date Actions Header */}
+            {user && totalCount > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-2.5 text-xs">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleToggleSelectAll}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                      isAllSelected
+                        ? 'bg-[#181715] dark:bg-[#F3F1EC] text-white dark:text-[#181715]'
+                        : 'bg-white dark:bg-[#1A1918] text-[#57544D] dark:text-[#B5B1A8] border border-[#E6E4DD] dark:border-[#2A2926] hover:text-[#181715] dark:hover:text-[#F3F1EC]'
+                    }`}
+                    title={isAllSelected ? '모든 일정 선택 해제' : '모든 일정 선택'}
+                  >
+                    {isAllSelected ? (
+                      <CheckSquare className="w-3.5 h-3.5" />
+                    ) : (
+                      <Square className="w-3.5 h-3.5" />
+                    )}
+                    <span>{isAllSelected ? '선택 해제' : '모두 선택'}</span>
+                  </button>
 
-        {/* Filters & Sorting */}
-        <TodoFilter
-          filter={filter}
-          onFilterChange={setFilter}
-          search={search}
-          onSearchChange={setSearch}
-          sortBy={sortBy}
-          onSortChange={setSortBy}
-          counts={{ total: totalCount, active: activeCount, completed: completedCount }}
-        />
+                  {selectedIds.length > 0 ? (
+                    <span className="text-[#B93820] dark:text-[#F27B63] font-semibold text-xs tabular-nums">
+                      {selectedIds.length}개 선택됨
+                    </span>
+                  ) : (
+                    <span className="text-[#8C8880] dark:text-[#7D7970] text-[11px] tabular-nums">
+                      {completedCount} / {totalCount} 완료
+                    </span>
+                  )}
+                </div>
 
-        {/* Selected Date Actions Header (선택된 날의 일정 액션 바) */}
-        {user && totalCount > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-2 px-1.5 pb-2 pt-0.5 text-xs">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleToggleSelectAll}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all shadow-2xs cursor-pointer active:scale-95 ${
-                  isAllSelected
-                    ? 'bg-indigo-600 text-white shadow-xs hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600'
-                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-200 dark:hover:border-slate-700'
-                }`}
-                title={isAllSelected ? '모든 일정 선택 해제' : '모든 일정 선택'}
-              >
-                {isAllSelected ? (
-                  <CheckSquare className="w-3.5 h-3.5 text-white" />
+                {selectedIds.length > 0 ? (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleBatchCompleteSelected(true)}
+                      className="inline-flex items-center gap-1 text-xs text-[#1F7A54] dark:text-[#4BB88A] hover:bg-[#EDF6F1] dark:hover:bg-[#192820] px-2.5 py-1 rounded-lg border border-[#E6E4DD] dark:border-[#2A2926] bg-white dark:bg-[#1A1918] transition-colors cursor-pointer font-medium"
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                      <span>완료</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleBatchCompleteSelected(false)}
+                      className="inline-flex items-center gap-1 text-xs text-[#57544D] dark:text-[#B5B1A8] hover:bg-[#F2F0EB] dark:hover:bg-[#242320] px-2.5 py-1 rounded-lg border border-[#E6E4DD] dark:border-[#2A2926] bg-white dark:bg-[#1A1918] transition-colors cursor-pointer font-medium"
+                    >
+                      <span>미완료</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleBatchDeleteSelected}
+                      className="inline-flex items-center gap-1 text-xs text-[#C93B3B] dark:text-[#E86363] hover:bg-[#FDF1EE] dark:hover:bg-[#2F1D1B] px-2.5 py-1 rounded-lg border border-[#E6E4DD] dark:border-[#2A2926] bg-white dark:bg-[#1A1918] transition-colors cursor-pointer font-medium"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>삭제</span>
+                    </button>
+                  </div>
                 ) : (
-                  <Square className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
+                  completedCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleClearCompleted}
+                      className="inline-flex items-center gap-1 text-xs text-[#8C8880] hover:text-[#C93B3B] dark:hover:text-[#E86363] px-2 py-1 rounded-lg hover:bg-[#FDF1EE] dark:hover:bg-[#2F1D1B] transition-colors cursor-pointer"
+                      title="완료된 항목 일괄 삭제"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>완료 삭제 ({completedCount})</span>
+                    </button>
+                  )
                 )}
-                <span>{isAllSelected ? '선택 해제' : '모두 선택'}</span>
-              </button>
-
-              {selectedIds.length > 0 ? (
-                <span className="text-indigo-600 dark:text-indigo-400 font-bold text-xs bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-1 rounded-lg border border-indigo-100 dark:border-indigo-900/40">
-                  {selectedIds.length}개 선택됨
-                </span>
-              ) : (
-                <span className="text-slate-400 dark:text-slate-500 text-[11px] font-medium">
-                  {completedCount} / {totalCount}개 완료
-                </span>
-              )}
-            </div>
-
-            {/* When items are selected, show selection action buttons */}
-            {selectedIds.length > 0 ? (
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => handleBatchCompleteSelected(true)}
-                  className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 px-2.5 py-1.5 rounded-xl border border-emerald-200/80 dark:border-emerald-800 transition cursor-pointer bg-white/80 dark:bg-slate-900/80 shadow-2xs font-medium"
-                  title="선택한 항목 완료로 변경"
-                >
-                  <Check className="w-3.5 h-3.5" />
-                  <span>완료로 변경</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleBatchCompleteSelected(false)}
-                  className="inline-flex items-center gap-1 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700 transition cursor-pointer bg-white/80 dark:bg-slate-900/80 shadow-2xs font-medium"
-                  title="선택한 항목 미완료로 변경"
-                >
-                  <span>미완료로 변경</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleBatchDeleteSelected}
-                  className="inline-flex items-center gap-1 text-xs text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-2.5 py-1.5 rounded-xl border border-rose-200/80 dark:border-rose-900/60 transition cursor-pointer bg-white/80 dark:bg-slate-900/80 shadow-2xs font-medium"
-                  title="선택한 항목 삭제"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>선택 삭제</span>
-                </button>
               </div>
-            ) : (
-              completedCount > 0 && (
+            )}
+
+            {/* Schedules List */}
+            <main className="space-y-2">
+              {!user ? (
+                <div className="bg-white/60 dark:bg-[#1A1918]/60 border border-dashed border-[#D8D5CD] dark:border-[#2E2D2A] rounded-xl p-10 text-center">
+                  <div className="mx-auto w-10 h-10 rounded-lg bg-[#F2F0EB] dark:bg-[#242320] flex items-center justify-center text-[#6B6860] dark:text-[#9C988E] mb-3">
+                    <Lock className="w-5 h-5" />
+                  </div>
+                  <p className="text-[#181715] dark:text-[#F3F1EC] font-semibold text-sm mb-1">
+                    로그인이 필요합니다
+                  </p>
+                  <p className="text-[#6B6860] dark:text-[#9C988E] text-xs mb-4">
+                    로그인 후 나만의 일정을 등록하고 관리해보세요.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenAuth('login')}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#D94E34] hover:bg-[#C23E25] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+                  >
+                    <LogIn className="w-3.5 h-3.5" />
+                    <span>로그인하기</span>
+                  </button>
+                </div>
+              ) : sortedTodos.length === 0 ? (
+                <div className="bg-white/60 dark:bg-[#1A1918]/60 border border-dashed border-[#D8D5CD] dark:border-[#2E2D2A] rounded-xl p-10 text-center">
+                  <p className="text-[#6B6860] dark:text-[#9C988E] font-medium text-sm">
+                    {search
+                      ? `'${search}' 검색 결과가 없습니다.`
+                      : `${selectedDate}에 등록된 일정이 없습니다.`}
+                  </p>
+                </div>
+              ) : (
+                sortedTodos.map((todo, index) => (
+                  <TodoItem
+                    key={todo.id}
+                    index={index}
+                    todo={{
+                      id: todo.id,
+                      title: todo.title,
+                      text: todo.title || todo.text,
+                      description: todo.description,
+                      completed: todo.completed,
+                      priority: todo.priority,
+                      date: todo.date,
+                      createdAt: todo.date,
+                    }}
+                    onToggle={handleToggle}
+                    onDelete={handleDelete}
+                    onEdit={handleEdit}
+                    onOpenDetail={handleOpenDetail}
+                    isDraggable={Boolean(user)}
+                    onDragStart={handleDragStart}
+                    onDragOverItem={handleDragOverItem}
+                    onDragLeaveItem={handleDragLeaveItem}
+                    onDragEnd={handleDragEnd}
+                    onDrop={handleDrop}
+                    isDragging={draggedIndex === index}
+                    isDragOver={dragOverInfo?.index === index && draggedIndex !== index}
+                    dragOverPosition={dragOverInfo?.index === index ? dragOverInfo?.position : null}
+                    isSelected={selectedIds.includes(todo.id)}
+                    onSelect={handleToggleSelect}
+                  />
+                ))
+              )}
+            </main>
+
+            {user && completedCount > 0 && (
+              <div className="mt-3 flex justify-end">
                 <button
                   type="button"
                   onClick={handleClearCompleted}
-                  className="inline-flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-2.5 py-1.5 rounded-xl border border-rose-200/80 dark:border-rose-900/60 transition-colors cursor-pointer bg-white/80 dark:bg-slate-900/80 shadow-2xs"
-                  title="완료된 항목 일괄 삭제"
+                  className="inline-flex items-center gap-1.5 text-xs text-[#6B6860] dark:text-[#9C988E] hover:text-[#C93B3B] dark:hover:text-[#E86363] hover:bg-[#FDF1EE] dark:hover:bg-[#2F1D1B] px-3 py-1.5 rounded-lg border border-[#E6E4DD] dark:border-[#2A2926] transition-colors cursor-pointer bg-white dark:bg-[#1A1918]"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <CheckCheck className="w-3.5 h-3.5" />
                   <span>완료 항목 삭제 ({completedCount})</span>
                 </button>
-              )
+              </div>
             )}
           </div>
-        )}
+        </div>
 
-        {/* Schedules List */}
-        <main className="space-y-2.5">
-          {!user ? (
-            <div className="bg-white/70 dark:bg-slate-900/60 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center">
-              <div className="mx-auto w-12 h-12 rounded-full bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center text-indigo-500 dark:text-indigo-400 mb-3">
-                <Lock className="w-6 h-6" />
-              </div>
-              <p className="text-slate-700 dark:text-slate-200 font-bold text-sm mb-1">
-                개인 일정이 보호되고 있습니다
-              </p>
-              <p className="text-slate-500 dark:text-slate-400 text-xs mb-4">
-                소셜 로그인 또는 일반 회원가입 후 나만의 일정을 추가해보세요.
-              </p>
-              <button
-                type="button"
-                onClick={() => handleOpenAuth('login')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-sm transition-colors cursor-pointer"
-              >
-                <LogIn className="w-3.5 h-3.5" />
-                <span>지금 로그인하기</span>
-              </button>
-            </div>
-          ) : sortedTodos.length === 0 ? (
-            <div className="bg-white/60 dark:bg-slate-900/60 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center">
-              <div className="mx-auto w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 dark:text-slate-500 mb-3">
-                <AlertCircle className="w-6 h-6" />
-              </div>
-              <p className="text-slate-600 dark:text-slate-300 font-medium text-sm">
-                {search
-                  ? `'${search}' 검색 결과가 없습니다.`
-                  : `${selectedDate}에 등록된 일정이 없습니다.`}
-              </p>
-            </div>
-          ) : (
-            sortedTodos.map((todo, index) => (
-              <TodoItem
-                key={todo.id}
-                index={index}
-                todo={{
-                  id: todo.id,
-                  title: todo.title,
-                  text: todo.title || todo.text,
-                  description: todo.description,
-                  completed: todo.completed,
-                  priority: todo.priority,
-                  date: todo.date,
-                  createdAt: todo.date,
-                }}
-                onToggle={handleToggle}
-                onDelete={handleDelete}
-                onEdit={handleEdit}
-                onOpenDetail={handleOpenDetail}
-                isDraggable={Boolean(user)}
-                onDragStart={handleDragStart}
-                onDragOverItem={handleDragOverItem}
-                onDragLeaveItem={handleDragLeaveItem}
-                onDragEnd={handleDragEnd}
-                onDrop={handleDrop}
-                isDragging={draggedIndex === index}
-                isDragOver={dragOverInfo?.index === index && draggedIndex !== index}
-                dragOverPosition={dragOverInfo?.index === index ? dragOverInfo?.position : null}
-                isSelected={selectedIds.includes(todo.id)}
-                onSelect={handleToggleSelect}
-              />
-            ))
-          )}
-        </main>
-
-        {/* Clear Completed Action (마지막 일정 바로 아래 배치) */}
-        {user && completedCount > 0 && (
-          <div className="mt-3 flex justify-end">
-            <button
-              type="button"
-              onClick={handleClearCompleted}
-              className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-rose-400 hover:bg-red-50 dark:hover:bg-rose-950/40 px-3 py-1.5 rounded-xl border border-slate-200/60 dark:border-slate-800 transition-colors cursor-pointer bg-white/60 dark:bg-slate-900/60 shadow-2xs"
-            >
-              <CheckCheck className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
-              <span>완료 항목 삭제 ({completedCount})</span>
-            </button>
-          </div>
-        )}
-
-        {/* Footer Area with Copyright */}
-        <footer className="mt-8 pt-6 border-t border-slate-200/80 dark:border-slate-800 text-center space-y-3 pb-6">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400 dark:text-slate-500">
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-slate-600 dark:text-slate-300">DailyMate</span>
-              <span className="text-slate-300 dark:text-slate-700">•</span>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">스마트한 개인 일정 관리 플래너</span>
-            </div>
-            <p className="text-[11px] text-slate-400 dark:text-slate-500 font-medium">
-              © {new Date().getFullYear()} DailyMate. All rights reserved.
-            </p>
-          </div>
+        {/* Footer */}
+        <footer className="mt-10 pt-5 border-t border-[#E6E4DD] dark:border-[#262523] flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#8C8880] dark:text-[#7D7970] pb-6">
+          <span className="font-semibold text-[#57544D] dark:text-[#B5B1A8]">DailyMate</span>
+          <span>© {new Date().getFullYear()} DailyMate</span>
         </footer>
 
         {/* Auth Modal (Login / Sign Up / Social) */}

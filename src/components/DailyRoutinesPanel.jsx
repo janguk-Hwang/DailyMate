@@ -37,31 +37,31 @@ export default function DailyRoutinesPanel({
 
   if (variant === 'slim') {
     return (
-      <div className="bg-white dark:bg-[#14171F] rounded-2xl border border-neutral-200/85 dark:border-white/[0.08] p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+      <div className="bg-white/80 dark:bg-[#1A1918]/80 rounded-xl border border-[#E6E4DD] dark:border-[#2A2926] p-3">
         <div className="flex items-center justify-between">
           <button
             type="button"
             onClick={() => setCollapsed((prev) => !prev)}
-            className="flex items-center gap-1.5 text-xs font-bold text-neutral-900 dark:text-white cursor-pointer"
+            className="flex items-center gap-1.5 text-xs font-bold text-[#181715] dark:text-[#F3F1EC] cursor-pointer"
           >
-            <Repeat className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+            <Repeat className="w-3.5 h-3.5 text-[#D94E34] dark:text-[#E65C40]" />
             <span>매일 할 일</span>
             {shortDateLabel && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-neutral-100 dark:bg-white/[0.06] text-neutral-600 dark:text-neutral-300 font-semibold">
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#F2F0EB] dark:bg-[#262523] text-[#6B6860] dark:text-[#9C988E] font-medium">
                 {isToday ? '오늘' : shortDateLabel}
               </span>
             )}
-            <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 font-semibold tabular-nums">
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#FDF1EE] dark:bg-[#D94E34]/15 text-[#B93820] dark:text-[#F27B63] font-semibold tabular-nums">
               {doneCount}/{routines.length}
             </span>
-            {collapsed ? <ChevronDown className="w-3.5 h-3.5 text-neutral-400" /> : <ChevronUp className="w-3.5 h-3.5 text-neutral-400" />}
+            {collapsed ? <ChevronDown className="w-3.5 h-3.5 text-[#8C8880]" /> : <ChevronUp className="w-3.5 h-3.5 text-[#8C8880]" />}
           </button>
           {!collapsed && doneCount > 0 && (
             <button
               type="button"
               onClick={() => onResetDate?.(activeDate)}
               title="이 날짜 체크 초기화"
-              className="text-[10px] text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white flex items-center gap-0.5 cursor-pointer"
+              className="text-[10px] text-[#6B6860] hover:text-[#D94E34] dark:text-[#9C988E] dark:hover:text-[#E65C40] flex items-center gap-0.5 cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" />
               <span>초기화</span>
@@ -74,17 +74,14 @@ export default function DailyRoutinesPanel({
             <form onSubmit={handleSubmit} className="flex items-center gap-1.5">
               <input
                 type="text"
-                name="daily-routine-input"
-                aria-label="매일 해야 할 일 추가"
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder="매일 해야 할 일 추가..."
-                className="flex-1 px-2.5 py-1.5 text-xs rounded-lg bg-neutral-50/70 dark:bg-white/[0.04] border border-neutral-200/80 dark:border-white/[0.1] text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="flex-1 px-2.5 py-1.5 text-xs rounded-lg bg-[#FAF9F6] dark:bg-[#141312] border border-[#E6E4DD] dark:border-[#2E2D2A] text-[#181715] dark:text-[#F3F1EC] placeholder-[#9A968E] focus:outline-none focus:border-[#D94E34]"
               />
               <button
                 type="submit"
-                aria-label="매일 할 일 추가"
-                className="p-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-900 transition cursor-pointer"
+                className="p-1.5 rounded-lg bg-[#D94E34] hover:bg-[#C23E25] text-white transition-colors cursor-pointer"
                 title="추가"
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -92,7 +89,7 @@ export default function DailyRoutinesPanel({
             </form>
 
             {routines.length === 0 ? (
-              <p className="text-[11px] text-neutral-400 dark:text-neutral-500 text-center py-1.5">
+              <p className="text-[11px] text-[#8C8880] dark:text-[#7D7970] text-center py-1.5">
                 매일 반복되는 루틴을 적어두세요
               </p>
             ) : (
@@ -103,16 +100,16 @@ export default function DailyRoutinesPanel({
                     <div
                       key={r.id}
                       onClick={() => onToggleRoutine?.(r.id, activeDate)}
-                      className={`group flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs cursor-pointer transition ${
+                      className={`group flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs cursor-pointer transition-colors ${
                         isDone
-                          ? 'bg-neutral-100/70 dark:bg-white/[0.03] text-neutral-400 line-through'
-                          : 'bg-neutral-50/70 dark:bg-white/[0.04] hover:bg-neutral-100 dark:hover:bg-white/[0.08] text-neutral-800 dark:text-neutral-200'
+                          ? 'bg-[#F2F0EB]/60 dark:bg-[#141312]/50 text-[#9A968E] line-through'
+                          : 'bg-[#FAF9F6] dark:bg-[#141312]/80 hover:bg-[#F2F0EB] dark:hover:bg-[#22211F] text-[#181715] dark:text-[#F3F1EC]'
                       }`}
                     >
                       {isDone ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#1F7A54] dark:text-[#34A877] flex-shrink-0" />
                       ) : (
-                        <Circle className="w-3.5 h-3.5 text-neutral-400 group-hover:text-blue-500 flex-shrink-0" />
+                        <Circle className="w-3.5 h-3.5 text-[#A8A49B] group-hover:text-[#D94E34] flex-shrink-0" />
                       )}
                       <span className="flex-1 truncate font-medium">{r.title}</span>
                       <button
@@ -121,8 +118,7 @@ export default function DailyRoutinesPanel({
                           e.stopPropagation()
                           onDeleteRoutine?.(r.id)
                         }}
-                        aria-label="루틴 삭제"
-                        className="opacity-0 group-hover:opacity-100 p-0.5 text-neutral-400 hover:text-rose-500 transition cursor-pointer"
+                        className="opacity-0 group-hover:opacity-100 p-0.5 text-[#9A968E] hover:text-[#C93B3B] transition-colors cursor-pointer"
                         title="삭제"
                       >
                         <Trash2 className="w-3 h-3" />
@@ -140,19 +136,19 @@ export default function DailyRoutinesPanel({
 
   // 'widget' variant (DesktopWallpaperCalendar 우측 고정 사이드 패널)
   return (
-    <div className="w-60 sm:w-64 flex-shrink-0 border-l border-white/10 bg-slate-950/20 flex flex-col h-full">
+    <div className="w-60 sm:w-64 flex-shrink-0 border-l border-white/10 bg-black/20 flex flex-col h-full">
       <div className="px-3 py-2.5 border-b border-white/10 flex items-center justify-between">
         <div className="flex items-center gap-1.5 text-white">
-          <Repeat className="w-3.5 h-3.5 text-indigo-300" />
+          <Repeat className="w-3.5 h-3.5 text-[#F27B63]" />
           <span className="text-xs font-bold tracking-tight drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]">
             매일 할 일
           </span>
           {shortDateLabel && (
-            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/15 text-white/90 font-semibold">
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/15 text-white/90 font-medium">
               {isToday ? '오늘' : shortDateLabel}
             </span>
           )}
-          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200 font-semibold">
+          <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#D94E34]/30 text-[#F8A595] font-semibold tabular-nums">
             {doneCount}/{routines.length}
           </span>
         </div>
@@ -161,7 +157,7 @@ export default function DailyRoutinesPanel({
             type="button"
             onClick={() => onResetDate?.(activeDate)}
             title="이 날짜 체크 초기화"
-            className="p-1 rounded-md text-white/60 hover:text-white hover:bg-white/10 transition cursor-pointer"
+            className="p-1 rounded-md text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
@@ -175,12 +171,12 @@ export default function DailyRoutinesPanel({
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
           placeholder="매일 할 일 추가..."
-          className="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-lg bg-white/10 border border-white/15 text-white placeholder-white/45 focus:outline-none focus:border-indigo-400/70 focus:bg-white/15 transition"
+          className="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-lg bg-white/10 border border-white/15 text-white placeholder-white/45 focus:outline-none focus:border-[#E65C40]/80 focus:bg-white/15 transition-colors"
         />
         <button
           type="submit"
           title="추가"
-          className="p-1.5 rounded-lg bg-indigo-500/80 hover:bg-indigo-500 text-white border border-indigo-400/30 transition cursor-pointer flex-shrink-0"
+          className="p-1.5 rounded-lg bg-[#D94E34]/90 hover:bg-[#D94E34] text-white transition-colors cursor-pointer flex-shrink-0"
         >
           <Plus className="w-3.5 h-3.5" />
         </button>
@@ -205,7 +201,7 @@ export default function DailyRoutinesPanel({
               <div
                 key={r.id}
                 onClick={() => onToggleRoutine?.(r.id, activeDate)}
-                className={`group flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs cursor-pointer transition border ${
+                className={`group flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs cursor-pointer transition-colors border ${
                   isDone
                     ? 'bg-white/5 text-white/45 border-white/5 line-through'
                     : 'bg-white/10 hover:bg-white/18 text-white border-white/10'
@@ -214,7 +210,7 @@ export default function DailyRoutinesPanel({
                 {isDone ? (
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
                 ) : (
-                  <Circle className="w-3.5 h-3.5 text-white/45 group-hover:text-indigo-300 flex-shrink-0" />
+                  <Circle className="w-3.5 h-3.5 text-white/45 group-hover:text-[#F27B63] flex-shrink-0" />
                 )}
                 <span className="flex-1 truncate font-medium drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]">
                   {r.title}
@@ -226,7 +222,7 @@ export default function DailyRoutinesPanel({
                     onDeleteRoutine?.(r.id)
                   }}
                   title="삭제"
-                  className="opacity-0 group-hover:opacity-100 p-0.5 rounded text-white/50 hover:text-rose-400 transition cursor-pointer"
+                  className="opacity-0 group-hover:opacity-100 p-0.5 rounded text-white/50 hover:text-rose-400 transition-colors cursor-pointer"
                 >
                   <Trash2 className="w-3 h-3" />
                 </button>
